@@ -1,0 +1,542 @@
+# Auto-EDA
+
+**An agentic, fully-open-source workflow for taking any synthesizable RTL design from source
+to a DRC-clean GDS layout — driven by an AI coding agent that plans, runs the tools, reads the
+logs, fixes its own congestion, and produces publication-grade die figures.**
+
+Auto-EDA is not a new EDA tool. It is a *methodology + a set of AI-agent skills* that wrap the
+existing free silicon toolchain (Yosys, OpenROAD, KLayout, Icarus Verilog, OpenRAM) so that a
+single researcher — with an LLM agent as the operator — can carry a custom digital design all
+the way through physical design without a commercial PDK, a commercial tool license, or a
+physical-design team. Point it at your RTL, whatever the design does.
+
+## Why this exists
+
+I built Auto-EDA as a PhD student, for a problem most hardware researchers eventually hit.
+
+You can design something and simulate it cycle-accurately, and it is still not *real* to a
+reviewer. The moment someone asks "what is the area, does it close timing, is it DRC-clean?",
+a simulator has no answer. Getting a design through actual physical design has traditionally
+meant a commercial PDK, a commercial tool license, and a physical-design skill set that is not
+what the research is about — so most of us stop at "here is my simulator" and report analytic
+estimates instead.
+
+What stands in the way is not intelligence or compute. It is that physical design is a long,
+thankless grind: hours of reading tool logs, a single wrong variable quietly poisoning a stage
+three hours downstream, multi-hour routes that fail on one knob and have to be run again, and
+meticulous bookkeeping so the result reproduces months later. Almost none of it is the
+intellectually interesting part, and all of it sits between a good idea and being able to claim
+the idea is real.
+
+Two things changed at roughly the same time. The open toolchain became genuinely capable — Yosys
+and OpenROAD will take real RTL to a routed, DRC-clean layout, no NDA and no license server. And
+LLM agents became good at exactly the kind of work physical design is made of: reading error
+output, matching it to a known failure mode, editing a config, re-running, and doing it across
+many trials without getting bored or losing the thread.
+
+So the grind is the part an agent can absorb. Auto-EDA packages the tools, the procedures, the
+rules that cost days to learn, and the operating model, so a researcher can point an agent at
+their RTL and get a real, defensible, DRC-clean layout — and spend their own time on the
+design instead of the closure.
+
+## What you get
+
+- **A flow that closes.** Hierarchical block→chip physical design on OpenROAD-Flow-Scripts:
+  each block hardened to a LEF/lib/GDS abstract, then assembled and routed to 0 DRC.
+- **A troubleshooting map.** Ten hard rules and a symptom→fix table covering the failure modes
+  that cost days to diagnose the first time (`PDN-0006`, `MPL-0020`, `GRT-0118`, silent
+  platform variable overrides, router divergence, the 10× GDS scale quirk).
+- **Agent roles and skills.** Seven specialist roles and eight procedures, in the Claude Code /
+  Agent SDK skill format, so the repo drops in as a plugin — or reads as a plain human runbook.
+- **Templates and scripts.** Parameterized `config.mk`, SDC, block/chip/sweep runners, an OBS
+  layer-treaty checker, a signoff report parser, and a config-driven macro-placement generator.
+- **A measurement methodology.** A defensible, node-labeled area/memory/power comparison, with
+  an honesty doctrine that keeps measured and scaled numbers separate.
+- **A figure pipeline.** A photoreal die shot composited from the real routed GDS, plus the
+  disclosure caption that keeps it honest.
+
+## Scope
+
+The physical-design half targets **ASIC** flows through OpenROAD-Flow-Scripts and open PDKs
+(FreePDK45/NanGate45 by default; sky130, gf180, ASAP7 supported via the `node-port` skill).
+There is no FPGA implementation flow here — vendor place and route is a different toolchain.
+The toolchain-agnostic parts, which apply to any synthesizable RTL including FPGA work, are the
+RTL equivalence discipline (`rtl-verify`), the parallel-bracket search strategy, the
+measurement honesty doctrine, and the agent/gate operating model.
+
+The rules in this repo were derived from carrying a real design end to end — RTL through
+synthesis, hierarchical block hardening, full-chip assembly, and routing to zero DRC at 45 nm,
+on nothing but free tools. That design is not part of this repository and none of its results
+are reported here. What generalizes is the method, and the method is what ships.
+
+---
+
+## Table of contents
+
+1. [The thesis](#1-the-thesis)
+2. [What "done" looks like](#2-what-done-looks-like)
+3. [How it works: the human states intent, the agent runs the loop](#3-how-it-works)
+4. [Architecture of the framework](#4-architecture-of-the-framework)
+5. [The toolchain (all free, no root, no NDA)](#5-the-toolchain)
+6. [The flow: hierarchical block → chip, 5 stages](#6-the-flow)
+7. [The agent roster — who does what, and how to spawn them](#7-the-agent-roster)
+8. [The skills — the reusable procedures](#8-the-skills)
+9. [The hard rules — lessons that cost days](#9-the-hard-rules)
+10. [Parallelism: the big-machine strategy](#10-parallelism)
+11. [Area & measurement methodology (and the honesty doctrine)](#11-area--measurement-methodology)
+12. [The figure pipeline](#12-the-figure-pipeline)
+13. [The agent's operating loop, plans, and goals](#13-the-agents-operating-loop)
+14. [Quickstart](#14-quickstart)
+15. [Repository layout](#15-repository-layout)
+16. [Roadmap & the self-improvement loop](#16-roadmap)
+17. [Honesty, limitations, and what this is *not*](#17-honesty--limitations)
+18. [License & citing](#18-license--citing)
+
+---
+
+## 1. The thesis
+
+Getting a custom digital design to a real layout is no longer gated by compute or by secret
+tool knowledge. The open toolchain (OpenROAD + Yosys + KLayout) is genuinely capable of a routed,
+DRC-clean layout at 45 nm. What it *is* gated by is **operator bandwidth**: the flow is a long
+chain of stages, each with dozens of knobs, where a single wrong variable silently poisons a
+stage three hours downstream, and where the feedback loop ("did that congestion fix work?") is
+measured in hours, not seconds.
+
+That profile — long-latency, log-heavy, knob-dense, failure-mode-repetitive, and highly
+*parallelizable across trials* — is exactly what an LLM agent is good at, **if** you give it:
+
+- **the tools** (a reproducible container),
+- **the procedures** (skills: "how to harden a block", "how to diagnose congestion"),
+- **the hard-won rules** (the traps that cost days the first time), and
+- **a machine big enough to run trials in parallel** instead of serially.
+
+Auto-EDA is that package. The claim is not "AI designs chips." The claim is: **an AI agent can
+operate the open physical-design flow end-to-end, recover from its own failures using a
+codified troubleshooting map, and use parallelism to turn a week of serial trial-and-error into
+an afternoon of concurrent brackets** — while a human reviews at a small number of well-defined
+gates.
+
+## 2. What "done" looks like
+
+A finished Auto-EDA run produces, for *your* design:
+
+| artifact | what it is |
+|---|---|
+| `*_final.gds` | the merged, routed, DRC-clean layout (real geometry, block internals included) |
+| `*_final.def / .odb / .spef` | placed+routed database, parasitics for signoff STA |
+| signoff reports | area, timing (WNS/TNS), power, DRC count, wirelength, utilization |
+| an area/memory comparison table | your design vs the published designs in your class, same node |
+| a publication die figure | photoreal "die-shot" composite from the real GDS + honest disclosure caption |
+| a reproducibility bundle | frozen configs + one-command rebuild scripts + a build log |
+
+The bar Auto-EDA is tuned to hit: **0 DRC violations, a fully routed 45 nm die, all with free
+tools, rebuildable from RTL with one command.**
+
+## 3. How it works
+
+The human never touches a tool knob directly. The interaction is:
+
+```
+HUMAN: "Here is my RTL. Target 45 nm, minimize area. These modules should
+        become hard macros; here is the memory hierarchy and the clocking."
+   │
+   ▼
+AGENT plans → verifies RTL (iverilog) → hardens each block (ORFS) →
+       assembles the chip → routes it → when congestion blows up, it
+       reads the GRT/DRT logs, matches the symptom to the rule table,
+       applies the fix, and re-runs → measures area/timing → renders the figure.
+   │
+   ▼  (agent pauses at GATES for human sign-off)
+HUMAN reviews: "block abstracts pass the layer treaty ✓", "die fits ✓",
+       "0 DRC ✓", "area is in-family with the baselines ✓" → ship.
+```
+
+The agent's autonomy is bounded by **gates** (§13) and by the **honesty doctrine** (§11):
+it must never silently fudge a number, and it must disclose anything representative
+(e.g. black-box SRAM interiors in the figure).
+
+## 4. Architecture of the framework
+
+Auto-EDA has four layers. Each is a directory in this repo you can read and modify.
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  AGENTS  (agents/*.md)                                                 │
+│  Roles the orchestrator spawns: rtl-designer, pnr-engineer,           │
+│  congestion-doctor, area-analyst, baseline-researcher, figure-artist. │
+│  Each is a system-prompt + tool set + when-to-use.                    │
+├──────────────────────────────────────────────────────────────────────┤
+│  SKILLS  (skills/*/SKILL.md)                                           │
+│  Reusable procedures the agents invoke: rtl-verify, block-harden,     │
+│  chip-assemble, congestion-doctor, area-audit, pnr-sweep, die-figure, │
+│  node-port. Each is a checklist + the exact commands + the traps.     │
+├──────────────────────────────────────────────────────────────────────┤
+│  TEMPLATES  (templates/*)                                              │
+│  Parameterized config.mk, constraint.sdc, run_block.sh, run_chip.sh,  │
+│  build_all.sh, sweep.sh, route-layer TCL — the frozen-config pattern. │
+├──────────────────────────────────────────────────────────────────────┤
+│  RULES + DOCS  (docs/*)                                                │
+│  Philosophy, toolchain, flow, the hard rules, parallelism strategy,   │
+│  area methodology, and the figure pipeline.                          │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+**Why this shape?** Skills and agents are *portable across LLM harnesses*. The skills here
+are written in the Claude Code / Agent SDK skill format (a `SKILL.md` with YAML frontmatter),
+so this whole repo can be dropped in as a **Claude Code plugin** (see
+[`.claude-plugin/plugin.json`](.claude-plugin/plugin.json)) — but the content is plain
+Markdown and shell/TCL/Python, so it is useful to *any* agent or even a human operator.
+
+## 5. The toolchain
+
+Everything here is free, installable without root, and needs no NDA or foundry account.
+Versions below are the ones this flow is validated against.
+
+| stage | tool | version (reference) | role |
+|---|---|---|---|
+| RTL simulation | **Icarus Verilog** | 14.0 (devel) | bit-exact block verification before synthesis |
+| synthesis | **Yosys + ABC** | 0.64+ | RTL → gate netlist (stand-in for Design Compiler) |
+| place & route | **OpenROAD** | 26Q2 | floorplan, PDN, global place, CTS, global+detailed route, STA |
+| flow harness | **OpenROAD-Flow-Scripts (ORFS)** | 26Q2 | the Makefile pipeline that stitches the OpenROAD stages |
+| layout view / GDS | **KLayout** | 0.30.7 | GDS merge, mask rendering, DRC |
+| SRAM (real) | **OpenRAM** | — | real bitcell SRAM area/LEF/lib (conservative but honest) |
+| SRAM (P&R macro) | **fakeram45** | — | black-box SRAM abstracts for fast P&R closure |
+| PDK | **FreePDK45 / NanGate45** | — | 45 nm open standard-cell + routing stack (10 metals) |
+| container | **Apptainer/Singularity** | — | one image pins *all* of the above, version-matched |
+
+**The single most important toolchain decision: pin everything in one container image.**
+Run the entire OpenROAD/Yosys/KLayout stack from one Apptainer `.sif`.
+This is *the* unlock — version drift between Yosys and OpenROAD is a top source of
+"works-on-my-machine" P&R failures, and the container makes the flow byte-reproducible and
+portable to any Linux box without root. See [`docs/01_TOOLCHAIN.md`](docs/01_TOOLCHAIN.md)
+for install, the container recipe, and the one flow patch this repo carries.
+
+**Other open nodes** (and why 45 nm is the default): see
+[`docs/05_AREA_METHODOLOGY.md`](docs/05_AREA_METHODOLOGY.md#node-choice). Short version:
+`sky130` (130 nm, real fab) and `gf180` (180 nm) are *bigger*; `ASAP7` (7 nm predictive) is
+the only open *denser* node with first-class OpenROAD support and is the right target if you
+want a routed advanced-node layout instead of an analytic scale — the `node-port` skill
+(§8) automates that migration.
+
+## 6. The flow
+
+The flow is **hierarchical**: harden each hard macro/block on its own, emit a LEF+lib+GDS
+*abstract*, then assemble the chip from those abstracts. This is the single biggest
+runtime and closure win — you never re-route a block's internals when you tweak the
+floorplan, and blocks harden in parallel.
+
+```
+ RTL (rtl/*.v)
+   │  ── rtl-verify skill: iverilog testbenches, bit-exact vs a golden model
+   ▼
+ BLOCK HARDEN  (block-harden skill → ORFS synth→place→CTS→route→generate_abstract)
+   │  one workdir per block; each emits  block.lef + block_typ.lib + 6_final.gds
+   │  ⚠ LAYER TREATY GATE: block OBS must stay ≤ metalN so the chip PDN owns the top metals
+   ▼
+ CHIP ASSEMBLE  (chip-assemble skill → run_chip.sh)
+   │  yosys synth of the top (fabric + block black-boxes)
+   │  macro-placement generator → packed, asserted placement
+   │  ORFS floorplan → PDN → global place → CTS → global route → detailed route
+   │  ⚠ CONGESTION GATE: if GRT/DRT blows up, congestion-doctor skill takes over
+   ▼
+ GDS MERGE  (patched ORFS `make gds`) → full-chip 6_final.gds with block internals pulled in
+   ▼
+ SIGNOFF + FIGURE  (area-audit skill + die-figure skill)
+      area/timing/power/DRC reports → comparison table → photoreal die figure + labels
+```
+
+Each arrow is a skill; each ⚠ is a **gate** where the agent stops for review (or, in
+autonomous mode, applies the codified rule and logs it). Full detail:
+[`docs/02_FLOW.md`](docs/02_FLOW.md).
+
+## 7. The agent roster
+
+Auto-EDA is designed for an **orchestrator + specialists** pattern. The orchestrator owns the
+plan and the gates; it *spawns* specialists to do bounded, parallelizable work and report
+back structured results. All roster definitions live in [`agents/`](agents/).
+
+| agent | file | mandate | spawned how |
+|---|---|---|---|
+| **eda-orchestrator** | [eda-orchestrator.md](agents/eda-orchestrator.md) | owns the plan, the gates, the honesty doctrine; never routes itself | the top-level agent you talk to |
+| **rtl-designer** | [rtl-designer.md](agents/rtl-designer.md) | writes/edits RTL, builds iverilog testbenches, proves bit-exactness | per block, when RTL changes |
+| **pnr-engineer** | [pnr-engineer.md](agents/pnr-engineer.md) | runs ORFS block/chip flows, reads stage logs, owns config.mk/sdc | per block + per chip trial |
+| **congestion-doctor** | [congestion-doctor.md](agents/congestion-doctor.md) | *only* job is routing/congestion recovery via the symptom→fix table | on GRT/DRT failure |
+| **area-analyst** | [area-analyst.md](agents/area-analyst.md) | parses signoff reports, builds the comparison table, node-scales | at signoff |
+| **baseline-researcher** | [baseline-researcher.md](agents/baseline-researcher.md) | reads related-work papers, extracts verbatim area/memory/freq/power | once, up front |
+| **figure-artist** | [figure-artist.md](agents/figure-artist.md) | runs the GDS→die-photo pipeline, writes the disclosure caption | at the end |
+
+**How to spawn agents for research (the pattern that matters most).** The single highest-
+leverage agentic move in this flow is the **parallel research fan-out** for baselines. When
+you need to place your design against the literature, you do *not* read six papers serially.
+You spawn `baseline-researcher` once per paper, in parallel, each with the same structured
+extraction schema ("pull on-chip memory in KB, chip area in mm² *with node*, core/unit count,
+datatype, clock, power — verbatim, with a page reference, and mark anything you *derived* vs
+*quoted*"). Each returns a row; the orchestrator assembles the table and the
+`area-analyst` does the node normalization. This turns a day of PDF-reading into minutes and
+— crucially — makes every number *traceable to a page*, which is what survives peer review.
+The same fan-out pattern applies to **P&R trials** (§10): spawn N `pnr-engineer` instances on
+N floorplan variants concurrently, and keep whichever routes 0-DRC smallest.
+Details and the exact extraction schema: [`docs/04_PARALLELISM.md`](docs/04_PARALLELISM.md)
+and [`agents/baseline-researcher.md`](agents/baseline-researcher.md).
+
+## 8. The skills
+
+Skills are the reusable procedures. Each is a directory under [`skills/`](skills/) with a
+`SKILL.md` (frontmatter + body). They are written so an agent can load one and execute it
+against a fresh design, but they read fine as human runbooks too.
+
+| skill | what it does | key traps it encodes |
+|---|---|---|
+| [rtl-verify](skills/rtl-verify/SKILL.md) | iverilog testbench harness, bit-exact vs golden | folded/pipelined variants must be proven equivalent to their reference |
+| [block-harden](skills/block-harden/SKILL.md) | take one block RTL → LEF+lib+GDS abstract | the layer treaty; obstruction verification; MACRO_PLACE_HALO |
+| [chip-assemble](skills/chip-assemble/SKILL.md) | top synth + macro placement + full P&R | platform `=` overrides win; escaped odb names; packed flush-band floorplan |
+| [congestion-doctor](skills/congestion-doctor/SKILL.md) | recover a route that won't close | spreading a macro array *worsens* congestion; don't starve layers; escape channels |
+| [area-audit](skills/area-audit/SKILL.md) | parse signoff, build the comparison table | memory dominance is usually the class norm; per-unit normalization |
+| [pnr-sweep](skills/pnr-sweep/SKILL.md) | fire a parallel bracket of P&R trials | distinct workdirs; thread the detailed route; smallest 0-DRC wins |
+| [die-figure](skills/die-figure/SKILL.md) | GDS → photoreal die-shot + honest caption | the 10× GDS-scale quirk; representative-structure disclosure |
+| [node-port](skills/node-port/SKILL.md) | migrate the design to another open PDK (e.g. ASAP7) | re-harden every block; new SRAM abstracts; predictive-node caveat |
+
+## 9. The hard rules
+
+These are the traps that cost *days* the first time through. They are generalized and
+collected in [`docs/03_HARD_RULES.md`](docs/03_HARD_RULES.md), with a symptom→fix
+troubleshooting table. The five that matter most:
+
+1. **Layer treaty.** Blocks obstruct only up to metalN; the chip PDN owns the top metals.
+   Enforce it with a `PRE_GLOBAL_ROUTE_TCL` hook — floorplan-stage `set_routing_layers`
+   does **not** persist to the route stages. Verify every block abstract's OBS layers
+   *before* the chip consumes it.
+2. **Platform plain-`=` variables beat design exports.** The PDK `config.mk` sets things
+   like `MAX_ROUTING_LAYER` with a plain `=`, silently overriding your design config.
+   Anything that *must* win goes on the **make command line**, not in the design config.
+3. **Give slow logic its own clock domain.** Rarely-exercised logic — configuration, setup, a
+   once-per-workload transform — does not need to close at the datapath clock. Trying to
+   buffer-repair an unpipelined datapath whose logic depth exceeds the period grinds forever;
+   buffers cannot fix depth. Put it in a slow domain and move on.
+4. **Fight congestion with an escape channel + looser density, never by spreading the macro
+   array or starving metal layers.** Spreading a regular array *lengthens* its fan-out nets and
+   makes center congestion worse, measurably. Layer starvation diverges the detailed router
+   into six figures of violations. Use the proven recipe + bounded iterations.
+5. **Kill jobs by explicit PID only, after `ps`.** Pattern-kills match the operator's own
+   shell or monitor. Detach long P&R with `setsid` / background tasks.
+
+## 10. Parallelism
+
+On a large host (the numbers here assume 64–128 cores), the strategy that makes agentic EDA
+*fast*:
+
+- **Blocks harden in parallel.** Independent block workdirs → all at once.
+- **Config brackets, not serial loops.** When a knob is uncertain (die size, place density,
+  escape-channel width), do **not** run one config, wait 5 hours, tweak, repeat. Launch a
+  *bracket* of N variants into distinct workdirs concurrently and keep whichever routes
+  0-DRC smallest. This is the single biggest wall-clock lever in the whole flow.
+- **Thread the detailed route.** Detailed routing (TritonRoute) is the one embarrassingly
+  parallel stage — pass `NUM_CORES`/`-threads` so it uses the cores you have. Global route
+  is *not* parallel within a run; that is exactly why you bracket at the run level instead.
+- **ORFS stage caching.** Unchanged blocks are skipped entirely. Change one block's RTL →
+  clean only that block's workdir. Never blow away the whole tree.
+
+Concrete scripts, the thread counts that stop scaling, and the fan-out schema:
+[`docs/04_PARALLELISM.md`](docs/04_PARALLELISM.md) and
+[`skills/pnr-sweep/SKILL.md`](skills/pnr-sweep/SKILL.md).
+
+## 11. Area & measurement methodology
+
+Hardware papers live and die on the area/memory/power comparison. Auto-EDA bakes in a
+methodology *and* an honesty doctrine:
+
+- **Report what you measured, at the node you measured it.** A FreePDK45 signoff gives you
+  "X mm² @45 nm", not a scaled fantasy. Scaling to a finer node is reported *separately* and
+  labeled as analytic, exactly as academic-signoff baselines do.
+- **Normalize before you compare.** Area and on-chip memory per unit of compute are the
+  numbers that transfer across designs of different sizes. Absolute mm² across weight classes
+  (a small embedded part vs a datacenter one) is misleading.
+- **Memory dominance is usually the class norm, not your weakness.** Memory-heavy dies commonly
+  run 80–95% SRAM by area. Say so, and point at the comparable papers saying the same.
+- **The honesty doctrine (non-negotiable).** Never silently improve a number. If SRAM is a
+  conservative open estimate (OpenRAM) vs a foundry compiler, say so. If a figure uses a
+  representative texture for black-box macro interiors, the caption discloses it. If the
+  clock is below the baselines' at a finer node, state the gap and why.
+  The credibility of the *whole* result rests on the numbers you *don't* fudge.
+
+Full methodology, the comparison-table template, and node-scaling factors:
+[`docs/05_AREA_METHODOLOGY.md`](docs/05_AREA_METHODOLOGY.md).
+
+## 12. The figure pipeline
+
+Reviewers remember the die shot. Auto-EDA produces a photoreal "die-photograph" composite
+**from the real routed GDS** — not an illustration. The pipeline:
+
+```
+6_final.gds → strip TEXT + draw representative SRAM interiors → render 14 per-layer masks
+   (KLayout) → screen-blend with per-layer color/alpha + photo optics (iridescence,
+   specular, grain, crushed blacks) → halo labels → fig_die.png
+```
+
+It is fully decoupled from P&R (re-render in minutes, no re-route), and it is **honest**:
+all logic, routing, PDN, and outlines are the real routed geometry; only black-box macro
+interiors, density fill, and the seal ring are representative — and the caption says so.
+The 10×-GDS-coordinate quirk and the five rendering pitfalls are documented so you don't
+rediscover them. See [`docs/06_FIGURES.md`](docs/06_FIGURES.md) and
+[`skills/die-figure/SKILL.md`](skills/die-figure/SKILL.md).
+
+## 13. The agent's operating loop
+
+**What the agent is actually doing** — its plan, its loops, and its goals. The orchestrator
+runs this loop ([`agents/eda-orchestrator.md`](agents/eda-orchestrator.md) is the full spec):
+
+```
+GOAL: a DRC-clean, routed GDS of <design> at <node>, minimizing <objective>,
+      with a defensible area/power comparison and a publication figure — all
+      reproducible from RTL with one command, using only free tools.
+
+PLAN (the standing plan; the agent re-derives the next action from this each turn):
+  0. INTAKE   — read the RTL, identify blocks, the memory hierarchy, the clock(s),
+                the objective, and the target node. Write a frozen-config skeleton.
+  1. VERIFY   — rtl-verify every functional block bit-exact vs a golden model.
+  2. HARDEN   — block-harden each block in PARALLEL; gate on the layer treaty.
+  3. ASSEMBLE — chip-assemble: top synth, macro placement (assert it fits the die).
+  4. ROUTE    — run P&R. On congestion, HAND OFF to congestion-doctor. If a knob
+                is uncertain, BRACKET (pnr-sweep) instead of guessing serially.
+  5. SIGNOFF  — area-audit: reports → comparison table (baseline-researcher feeds it).
+  6. FIGURE   — die-figure: photoreal render + disclosure caption.
+  7. FREEZE   — write the one-command rebuild + build log; record the final numbers.
+
+LOOPS (nested):
+  • inner  (minutes): edit config → run one stage → read log → fix → re-run.
+  • trial  (hours):   bracket of N P&R variants in parallel → pick smallest 0-DRC.
+  • design (days):    a design change (refold a block, re-bank memory) → re-verify
+                       → re-harden affected blocks → re-assemble. Gated on approval
+                       because it can change functional behavior (reproducibility rule).
+
+GATES (where the agent STOPS for a human, or logs a codified decision in autonomous mode):
+  G1 block abstracts pass the layer-treaty OBS check
+  G2 macro placement asserts all instances and fits the die
+  G3 route reaches 0 DRC (or the agent reports the smallest achieved + why)
+  G4 area lands in-family with the baselines (or explains the honest difference)
+  G5 figure caption discloses every representative structure
+
+NON-NEGOTIABLES:
+  • Reproducibility first — never change functional behavior without approval + a
+    regression check. Results must be stable across runs.
+  • Honesty doctrine (§11) — never silently fudge a number; disclose the representative.
+  • Kill discipline — explicit PID only.
+```
+
+The agent is **not** trying to be creative about the design; it is trying to be *relentless and
+correct* about physical closure and *honest* about measurement. The design is the human's;
+execution, recovery, and bookkeeping are the agent's.
+
+## 14. Quickstart
+
+```bash
+git clone https://github.com/amir-ghz/Auto-EDA.git
+cd Auto-EDA
+
+# 1. Read the flow and the rules (30 min, saves you days):
+#    docs/02_FLOW.md, docs/03_HARD_RULES.md
+
+# 2. Get the toolchain (one container pins everything):
+#    docs/01_TOOLCHAIN.md  — build/pull the ORFS Apptainer image + iverilog + OpenRAM
+
+# 3. Use it as a Claude Code plugin (agents + skills load automatically):
+#    add this repo via the plugin manifest in .claude-plugin/plugin.json
+#    then just tell the orchestrator about your design.
+
+# 4. Or drive it by hand from the templates:
+cp -r templates/design  my_chip/orfs_design_myblock
+#    edit config.mk + constraint.sdc for your block, then:
+bash templates/flow/run_block.sh   my_chip/orfs_design_myblock  my_chip/orfs_work_myblock
+#    ...repeat per block, then assemble:
+bash templates/flow/run_chip.sh    # top synth → placement → P&R → GDS
+```
+
+## 15. Repository layout
+
+```
+Auto-EDA/
+├── README.md                      ← you are here
+├── LICENSE                        Auto-EDA Attribution License (credit + copyright required)
+├── CITATION.cff                   how to cite Auto-EDA
+├── CONTRIBUTING.md
+├── .claude-plugin/plugin.json     makes the repo an installable Claude Code plugin
+├── docs/
+│   ├── 00_PHILOSOPHY.md           why agentic EDA; the goals/loops/honesty in depth
+│   ├── 01_TOOLCHAIN.md            every tool, install, the container, the one patch
+│   ├── 02_FLOW.md                 the hierarchical block→chip pipeline in full
+│   ├── 03_HARD_RULES.md           the lessons + symptom→fix troubleshooting map
+│   ├── 04_PARALLELISM.md          config brackets, threading, the research fan-out schema
+│   ├── 05_AREA_METHODOLOGY.md     area/SRAM comparison + node scaling + honesty
+│   └── 06_FIGURES.md              the die-photo pipeline + disclosure doctrine
+├── skills/                        reusable procedures (SKILL.md each)
+│   ├── rtl-verify/  block-harden/  chip-assemble/  congestion-doctor/
+│   └── area-audit/  pnr-sweep/     die-figure/      node-port/
+├── agents/                        role definitions the orchestrator spawns
+├── templates/                     parameterized config.mk / sdc / run_*.sh / sweep.sh
+├── scripts/                       generic helpers (OBS treaty check, area parse, placement gen)
+└── examples/                      runnable floorplan spec (a generic packed macro layout)
+```
+
+## 16. Roadmap
+
+Auto-EDA is meant to *improve itself* as it is used. The self-improvement loop: every time
+the flow hits a new failure mode, the fix goes into `docs/03_HARD_RULES.md` and the relevant
+skill — so the next design never rediscovers it. Concrete next steps:
+
+- **[ ] ASAP7 node-port validated end-to-end** — turn the analytic advanced-node scaling
+  into a real routed layout (the `node-port` skill exists; validate it end-to-end on a real design).
+- **[ ] Bank-consolidation pass** — fewer, larger SRAM tiles → faster P&R *and* less halo
+  overhead.
+- **[ ] A `sweep.sh` sweep-orchestrator** that auto-generates the bracket workdirs and picks
+  the winner, so the human doesn't hand-roll chipN dirs.
+- **[ ] Power signoff from a real activity vector**, not ORFS default activity.
+- **[ ] More PDKs** — sky130 real-fab target for a tapeout flex; gf180.
+- **[ ] A fully open worked example** — a small design whose RTL can ship with the repo, so the
+  whole flow is reproducible end-to-end by a reader.
+
+## 17. Honesty & limitations
+
+Read this before you cite anything Auto-EDA produces.
+
+- **Open-tool signoff ≠ commercial silicon.** FreePDK45 + OpenROAD + OpenRAM is an
+  *academic-signoff* tier — the same tier as most academic hardware papers — not a taped-out
+  foundry part. OpenRAM's SRAM density is conservative vs a foundry compiler — say so every time.
+- **Predictive nodes are predictive.** ASAP7 (7 nm) is a *predictive* PDK, and it ships no
+  SRAM compiler — SRAM stays a black-box estimate there. A routed ASAP7 layout upgrades your
+  claim from "analytically scaled" to "routed at a scaled node," but the SRAM is still an
+  estimate. Don't oversell it.
+- **No FPGA implementation flow.** Vendor synthesis and place-and-route are out of scope; see
+  the scope note above for which parts still apply to FPGA work.
+- **Figures disclose the representative.** Black-box macro interiors, density fill, and seal
+  rings in the die shot are representative textures; all logic/routing/PDN/outline is real.
+- **The agent is an operator, not a designer.** Auto-EDA closes and measures *your* design.
+  It does not invent it. The interesting research is still yours.
+- **Reproducibility is a hard constraint, not a nice-to-have.** The flow refuses to change
+  functional behavior without an explicit regression check, because a paper's results have to
+  be stable across runs.
+
+## 18. License & citing
+
+**Copyright © 2026 Amir Ghazizadeh. All rights reserved.**
+
+Auto-EDA is released under the **Auto-EDA Attribution License** (see [`LICENSE`](LICENSE)) — a
+permissive, source-available license modeled on BSD-3-Clause with a **mandatory attribution
+clause**. In plain terms:
+
+- You may use, copy, modify, and redistribute it, including in research and commercial work.
+- **You must give visible credit** to Amir Ghazizadeh and link back to this repository
+  (`https://github.com/amir-ghz/Auto-EDA`) in any use, derivative, publication, or product
+  that incorporates Auto-EDA or a substantial part of it.
+- **You must retain the copyright notice** and this license in all copies and derivatives.
+- Academic use must cite it (see the citation block in [`LICENSE`](LICENSE) / `CITATION.cff`).
+
+The copyright and authorship of Auto-EDA are mine; the attribution requirement is not optional.
+The methodology and its provenance are documented in
+[`docs/00_PHILOSOPHY.md`](docs/00_PHILOSOPHY.md).
+
+---
+
+*Auto-EDA turns a real, DRC-clean, open-tool RTL→GDS build into a reusable agentic workflow.
+It exists so a researcher can spend their time on the design — and let the agent grind the
+physical implementation.*

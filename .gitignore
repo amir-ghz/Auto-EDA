@@ -1,0 +1,40 @@
+# Auto-EDA — ignore rebuildable EDA artifacts and local scratch.
+# The framework (docs/skills/agents/templates/scripts) is source; build trees are not.
+
+# ORFS build trees (rebuildable from frozen configs)
+orfs_work*/
+orfs_flow_patched/
+orfs_flow/
+results/
+logs/
+objects/
+reports/layer_masks/
+
+# large layout artifacts
+*.gds
+*.def
+*.odb
+*.spef
+*.lef.bak
+
+# rendered figures (regenerate with the die-figure skill) — keep small doc images if any
+reports/*.png
+reports/*.pdf
+!docs/**/*.png
+
+# python / tooling
+__pycache__/
+*.pyc
+.venv/
+*.log
+
+# editor / OS
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# local scratch
+tmp/
+scratch/
+/tmp/

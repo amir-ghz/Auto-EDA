@@ -1,0 +1,36 @@
+#!/bin/bash
+# build_all.sh — Auto-EDA. ONE-COMMAND rebuild: blocks in parallel -> OBS treaty gate ->
+# chip P&R -> GDS merge -> die figure. Configs are checked-in artifacts; edit those.
+#   setsid bash build_all.sh &   ;  tail -f reports/_build_all.log     (survives logout)
+set -u
+HW=/path/to/your/design
+AE=/path/to/Auto-EDA
+PY=/path/to/python
+LOG=$HW/reports/_build_all.log
+log(){ echo "[$(date '+%m-%d %H:%M:%S')] $*" | tee -a $LOG; }
+mkdir -p /tmp/xdg_$UID ; : > $LOG
+
+run_block(){  # $1=cfgdir $2=workdir $3=name $4=max_obs_metal
+  log "block $3: launching (ORFS caches unchanged stages)"
+  bash $AE/templates/flow/run_block.sh $1 $2 > $HW/reports/_block_$3.log 2>&1
+  grep -q "ABSTRACT_EXIT=0" $HW/reports/_block_$3.log || { log "block $3 FAILED"; return 1; }
+  # GATE G1: layer treaty — block OBS must stay <= metal$4
+  $PY $AE/scripts/verify_obs_treaty.py "$2/results/nangate45/$3/base/$3.lef" "$3" "$4" || return 1
+  log "block $3: DONE + OBS verified clean"
+}
+
+log "=== build_all: blocks (parallel) -> chip -> GDS -> figure ==="
+run_block $HW/orfs_design_<block1> $HW/orfs_work_<block1> <block1> 6 & P1=$!
+run_block $HW/orfs_design_<block2> $HW/orfs_work_<block2> <block2> 7 & P2=$!
+wait $P1 || exit 1 ; wait $P2 || exit 1
+
+log "chip: synth -> packed placement -> bounded P&R"
+bash $HW/run_chip.sh > $HW/reports/_chip.log 2>&1
+grep -q "CHIP_FLOW_EXIT=0" $HW/reports/_chip.log || { log "chip FAILED"; exit 1; }
+
+log "GDS merge (patched flow, RECOVER_POWER=0)"
+# apptainer exec ... make ... gds   (see run_chip.sh header for the wrapper)
+
+log "die figure (die-figure skill)"
+# bash $HW/make_die_figure.sh >> $LOG 2>&1
+log "=== ALL DONE ==="

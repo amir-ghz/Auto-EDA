@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "Auto-EDA: An Agentic Open-Source RTL-to-GDS Physical-Design Workflow"
+message: "If you use Auto-EDA, you must credit the author and cite this work (see LICENSE)."
+type: software
+authors:
+  - family-names: Ghazizadeh
+    given-names: Amir
+repository-code: "https://github.com/amir-ghz/Auto-EDA"
+url: "https://github.com/amir-ghz/Auto-EDA"
+abstract: >
+  Auto-EDA is an agentic, fully-open-source methodology and set of AI-agent skills that wrap
+  the free silicon toolchain (Yosys, OpenROAD, KLayout, Icarus Verilog, OpenRAM) so a single
+  researcher, with an LLM agent as operator, can take any synthesizable RTL design from source
+  to a DRC-clean, routed GDS layout — including congestion recovery, area comparison, and
+  publication-grade die figures — without a commercial PDK or tool license. It generalizes the
+  experience of carrying a real design to a 0-DRC, fully-routed 45 nm layout with free tools.
+keywords:
+  - EDA
+  - OpenROAD
+  - physical design
+  - rtl-to-gds
+  - agentic AI
+  - open source silicon
+license: LicenseRef-Auto-EDA-Attribution
+year: 2026

@@ -1,0 +1,33 @@
+#!/bin/bash
+# sweep.sh — Auto-EDA. Fire a PARALLEL BRACKET of P&R variants and keep the smallest 0-DRC.
+# The single biggest wall-clock lever (docs/04_PARALLELISM.md, pnr-sweep skill).
+#
+#   bash sweep.sh          # edit the VARIANTS list below first
+set -u
+HW=/path/to/your/design
+
+# one line per variant: "<tag> <DIE_W> <DIE_H> <PLACE_DENSITY>"  — span the uncertain knob
+VARIANTS=(
+  "a <W_TIGHT>  <H_TIGHT>  0.30"
+  "b <W_NOM>    <H_NOM>    0.32"
+  "c <W_LOOSE>  <H_LOOSE>  0.34"
+)
+
+# size the bracket to the host: concurrent ~= cores / threads_per_variant (e.g. 128/16 ~= 8)
+THREADS=16
+
+for V in "${VARIANTS[@]}"; do
+  set -- $V ; TAG=$1 ; W=$2 ; H=$3 ; DENS=$4
+  D=$HW/orfs_design_chip_$TAG ; K=$HW/orfs_work_chip_$TAG
+  cp -r $HW/orfs_design_chip $D
+  sed -i "s/^export DIE_AREA.*/export DIE_AREA = 0 0 $W $H/;s/^export PLACE_DENSITY.*/export PLACE_DENSITY = $DENS/" $D/config.mk
+  # each variant self-contained -> no collisions (distinct design+work+log)
+  DIE_W=$W DIE_H=$H DESIGN=$D WORK=$K NUM_CORES=$THREADS \
+    setsid bash $HW/run_chip_variant.sh > $HW/reports/_chip_$TAG.log 2>&1 &
+  echo "launched variant $TAG ($W x $H, density $DENS) pid $!"
+done
+wait
+
+# pick the winner: among variants that hit 0 DRC, smallest die. (kill losers by explicit PID.)
+echo "=== bracket done — pick smallest 0-DRC from reports/_chip_*.log ==="
+grep -H "CHIP_FLOW_EXIT\|DRC" $HW/reports/_chip_*.log

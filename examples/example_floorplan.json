@@ -1,0 +1,70 @@
+{
+  "_comment": "Example Auto-EDA floorplan spec. A generic three-band packed layout that exercises every feature of the schema. Replace the macro names, counts, sizes, and die dimensions with your own design's.",
+  "_layout_ascii": [
+    "+---------------------------------------------------------------+",
+    "| BUFFER SRAM grid                  | CTRL ENGINE (flush top)    |  <- anchor: top",
+    "|.......................................(escape channel).........|",
+    "|          TILE ARRAY  core_tile  (spread across die width)      |  <- anchor: bottom",
+    "|---------------------------------------------------------------|",
+    "| MEMORY BANK ARRAY  channels x banks   (row = channel)          |  <- anchor: bottom",
+    "+---------------------------------------------------------------+",
+    "The top band floats flush to the die top; the gap it leaves above the tile array is the",
+    "full-width routing escape channel (hard rule 4)."
+  ],
+  "_usage": "gen_macro_placement.py examples/example_floorplan.json <1_2_yosys.v> out.tcl --lef core_tile=<core_tile.lef> --lef ctrl_engine=<ctrl_engine.lef> --die 4000x5000",
+
+  "die":    {"w": 4000, "h": 5000, "margin": 80, "gap": 60},
+
+  "macros": {
+    "core_tile":          {"count": 32},
+    "ctrl_engine":        {"count": 1},
+    "fakeram45_512x64":   {"count": 96, "size": [200.0, 220.0]}
+  },
+
+  "bands": [
+    {
+      "name": "mem_banks",
+      "anchor": "bottom",
+      "regions": [
+        {
+          "name": "mb", "cell": "fakeram45_512x64", "select": "CH", "count": 64,
+          "layout": "index_grid", "row_key": "CH", "col_key": "BANK",
+          "pitch": [230.0, 250.0]
+        }
+      ]
+    },
+    {
+      "name": "tile_array",
+      "anchor": "bottom",
+      "regions": [
+        {
+          "name": "tiles", "cell": "core_tile", "count": 32,
+          "layout": "index_grid", "row_key": "ROW", "col_key": "COL",
+          "pitch": [null, 300], "spread_x": true
+        }
+      ]
+    },
+    {
+      "name": "buffer_and_ctrl",
+      "anchor": "top",
+      "regions": [
+        {
+          "name": "buf_main", "cell": "fakeram45_512x64", "select": "buf", "count": 32,
+          "sort_key": "BANK", "slice": [0, 24],
+          "layout": "linear_grid", "cols": 8, "pitch": [230.0, 250.0]
+        },
+        {
+          "name": "buf_tail", "cell": "fakeram45_512x64", "select": "buf", "count": 32,
+          "sort_key": "BANK", "slice": [24, 32],
+          "layout": "linear_grid", "cols": 4, "pitch": [230.0, 250.0],
+          "x_after": "buf_main"
+        },
+        {
+          "name": "ctrl", "cell": "ctrl_engine", "count": 1,
+          "layout": "single", "x_after": "buf_main", "y_rows": 2, "y_pad": 30,
+          "pitch": [0, 250.0]
+        }
+      ]
+    }
+  ]
+}

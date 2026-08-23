@@ -1,0 +1,18 @@
+# SDC template — Auto-EDA. One per block/chip. See docs/02_FLOW.md, hard rule 3.
+#
+# HARD RULE 3: give slow, rarely-exercised logic its OWN slow clock domain. Do NOT try to
+# close an unpipelined deep datapath at the main clock — repair_timing grinds forever with WNS
+# pinned at the logic depth, which buffers cannot fix.
+
+# --- main datapath clock ---
+create_clock -name clk -period <PERIOD_NS> [get_ports clk]      ;# your datapath period
+
+# --- slow domain for rarely-exercised logic (uncomment + wire to its own clock port) ---
+# create_clock -name clk_slow -period <SLOW_PERIOD_NS> [get_ports clk_slow]
+
+# --- IO timing ---
+set_input_delay  -clock clk 0.2 [remove_from_collection [all_inputs]  [get_ports clk]]
+set_output_delay -clock clk 0.2 [all_outputs]
+
+# --- hold-storm tamer for shallow pipelines (CTS RSZ-0060): set in the flow, e.g.
+#     HOLD_SLACK_MARGIN = -0.15  (-> -0.3 if the storm persists) ---

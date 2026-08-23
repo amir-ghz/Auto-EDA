@@ -1,0 +1,22 @@
+#!/bin/bash
+# run_block.sh — Auto-EDA. Harden ONE block to a LEF+lib+GDS abstract through ORFS.
+#   bash run_block.sh <orfs_design_dir> <orfs_work_dir>
+# Emits ABSTRACT_EXIT=<code>; the caller then runs scripts/verify_obs_treaty.py (Gate G1).
+set -u
+CFG=$1 ; WORK=$2
+SIF=/path/to/orfs.sif                      # <-- your ORFS Apptainer image (docs/01)
+FLOW_HOME=/path/to/Auto-EDA/orfs_flow      # stock ORFS is fine for blocks
+mkdir -p /tmp/xdg_$UID "$WORK"
+
+apptainer exec "$SIF" bash -c '
+  source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1
+  export XDG_RUNTIME_DIR=/tmp/xdg_'"$UID"' QT_QPA_PLATFORM=offscreen   # headless (GUI-0077)
+  export FLOW_HOME='"$FLOW_HOME"'
+  cd '"$WORK"'
+  make -f $FLOW_HOME/Makefile DESIGN_CONFIG='"$CFG"'/config.mk WORK_HOME=$(pwd) \
+    YOSYS_EXE=/OpenROAD-flow-scripts/tools/install/yosys/bin/yosys \
+    OPENROAD_EXE=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad \
+    MAX_ROUTING_LAYER=metal7 MIN_CLK_ROUTING_LAYER=metal6 \
+    synth floorplan place cts route generate_abstract    # <-- must-win vars on the CMD LINE (rule 2)
+  echo "ABSTRACT_EXIT=$?"
+'

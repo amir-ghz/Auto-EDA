@@ -1,0 +1,34 @@
+# ORFS design config — Auto-EDA template. Copy to orfs_design_<name>/config.mk and fill <...>.
+# One of these per BLOCK and one for the CHIP. See docs/02_FLOW.md.
+#
+# HARD RULE 2: anything that MUST win (MAX_ROUTING_LAYER, MIN_CLK_ROUTING_LAYER) goes on the
+# make command line in run_*.sh, NOT here — the platform config sets them with plain `=` and
+# silently beats a design export.
+
+export DESIGN_NAME   = <top_module_name>
+export PLATFORM      = nangate45          # default open 45 nm; see docs/05 for other nodes
+
+export VERILOG_FILES = <abs/path/rtl/a.v> <abs/path/rtl/b.v>
+export SDC_FILE      = <abs/path>/constraint.sdc
+
+# --- SRAM + block macros (chip config only; a leaf block usually has none) ---
+# export ADDITIONAL_LEFS = $(PLATFORM_DIR)/lef/fakeram45_<W>x<B>.lef \
+#                          <abs>/orfs_work_<block>/results/$(PLATFORM)/<block>/base/<block>.lef
+# export ADDITIONAL_LIBS = $(PLATFORM_DIR)/lib/fakeram45_<W>x<B>.lib \
+#                          <abs>/orfs_work_<block>/results/$(PLATFORM)/<block>/base/<block>_typ.lib
+# export ADDITIONAL_GDS  = <abs>/orfs_work_<block>/results/$(PLATFORM)/<block>/base/6_final.gds \
+#                          <abs>/templates/flow/blocks/fakeram45_<W>x<B>.gds
+
+# --- floorplan ---
+export DIE_AREA      = 0 0 <W> <H>        # snap to pitch-friendly dims (hard rule 9)
+export CORE_AREA     = <x0> <y0> <x1> <y1>
+export PLACE_DENSITY = 0.32               # looser density relieves congestion (hard rule 4)
+export MACRO_PLACE_HALO = 8 8             # tight block? drop to 2 2 (MPL-0006)
+
+# --- macro placement (chip config only) ---
+# export MACRO_PLACEMENT_TCL = <abs>/orfs_design_<chip>/macro_placement.tcl
+
+# --- layer treaty enforcement (HARD RULE 1) ---
+# Block: restrict OBS to <= metalN so the chip PDN owns the top metals.
+# Chip:  the bounded-congestion route-layer recipe (m2-m3 ~0.30, m4-m10 ~0.10).
+export PRE_GLOBAL_ROUTE_TCL = <abs>/templates/flow/route_layers.tcl

@@ -1,0 +1,52 @@
+#!/bin/bash
+# run_chip.sh — Auto-EDA. Assemble + route the full chip from block abstracts.
+#   bash run_chip.sh
+# Waits for block abstracts, synths the top, generates the packed placement (asserts fit),
+# then runs bounded P&R to 0 DRC. See chip-assemble skill + docs/02_FLOW.md.
+set -u
+HW=/path/to/your/design
+SIF=/path/to/orfs.sif
+PY=/path/to/python                                  # env with the placement generator's deps
+FLOW_HOME=/path/to/Auto-EDA/orfs_flow_patched       # PATCHED flow (RECOVER_POWER guard, docs/01)
+DIE_W=<W> ; DIE_H=<H>
+mkdir -p /tmp/xdg_$UID
+
+# 1. gate on the block abstracts existing + passing (verify_obs_treaty.py upstream)
+for BLK in <block1> <block2>; do
+  while [ ! -f "$HW/orfs_work_${BLK}/results/nangate45/${BLK}/base/${BLK}_typ.lib" ]; do sleep 60; done
+done
+
+# 2. top synth
+apptainer exec "$SIF" bash -c '
+  source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1
+  export XDG_RUNTIME_DIR=/tmp/xdg_'"$UID"' QT_QPA_PLATFORM=offscreen FLOW_HOME='"$FLOW_HOME"'
+  cd '"$HW"'/orfs_work_chip
+  make -f $FLOW_HOME/Makefile DESIGN_CONFIG='"$HW"'/orfs_design_chip/config.mk WORK_HOME=$(pwd) \
+    YOSYS_EXE=/OpenROAD-flow-scripts/tools/install/yosys/bin/yosys \
+    OPENROAD_EXE=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad synth
+  echo "CHIP_SYNTH_EXIT=$?"
+'
+
+# 3. packed macro placement — config-driven; ASSERTS region counts + fit (Gate G2, rules 6/8)
+$PY /path/to/Auto-EDA/scripts/gen_macro_placement.py \
+    "$HW"/orfs_design_chip/floorplan.json \
+    "$HW"/orfs_work_chip/results/nangate45/chip/base/1_2_yosys.v \
+    "$HW"/orfs_design_chip/macro_placement.tcl \
+    --lef <block1>="$HW"/orfs_work_<block1>/results/nangate45/<block1>/base/<block1>.lef \
+    --die ${DIE_W}x${DIE_H} || exit 1
+
+# 4. bounded P&R to 0 DRC — must-win vars on the CMD LINE; thread the detailed route; patched flow
+apptainer exec "$SIF" bash -c '
+  source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1
+  export XDG_RUNTIME_DIR=/tmp/xdg_'"$UID"' QT_QPA_PLATFORM=offscreen FLOW_HOME='"$FLOW_HOME"'
+  cd '"$HW"'/orfs_work_chip
+  make -f $FLOW_HOME/Makefile DESIGN_CONFIG='"$HW"'/orfs_design_chip/config.mk WORK_HOME=$(pwd) \
+    YOSYS_EXE=/OpenROAD-flow-scripts/tools/install/yosys/bin/yosys \
+    OPENROAD_EXE=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad \
+    MIN_CLK_ROUTING_LAYER=metal6 \
+    GLOBAL_ROUTE_ARGS="-congestion_iterations 8 -allow_congestion -congestion_report_iter_step 2" \
+    DETAILED_ROUTE_ARGS="-droute_end_iter 8" \
+    NUM_CORES=32 \
+    SKIP_INCREMENTAL_REPAIR=1 SKIP_ANTENNA_REPAIR=1 RECOVER_POWER=0 GENERATE_ARTIFACTS_ON_FAILURE=1
+  echo "CHIP_FLOW_EXIT=$?"
+'
