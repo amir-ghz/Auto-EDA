@@ -31,8 +31,23 @@ naive flow is: run one config, wait 5 hours, tweak, repeat. That is the trap. In
 
 Each variant is a self-contained
 `(orfs_design_chipN, orfs_work_chipN, run_chipN.sh, reports/_chipN.log)` quadruple so they
-never collide. The [`pnr-sweep`](../skills/pnr-sweep/SKILL.md) skill and
+never collide. The [`pnr-sweep`](../skills/pnr-sweep/SKILL.md) skill,
+[`scripts/bracket_runner.py`](../scripts/bracket_runner.py), and
 [`templates/flow/sweep.sh.tmpl`](../templates/flow/sweep.sh.tmpl) codify this.
+
+Two refinements cut bracket compute and token cost substantially:
+
+- **Checkpoint forking (`scripts/branch_from_odb.py`).** When variants share synthesis (or
+  placement/CTS) and only vary downstream knobs, hardlink the completed `.odb`/`.sdc` stage
+  checkpoint into each variant workdir instead of re-running upstream stages. GNU `make` in
+  ORFS skips every upstream target immediately.
+- **Two-rung ASHA early stopping (`scripts/bracket_runner.py`).** Doomed floorplans usually
+  reveal themselves at `3_place.odb` (severe setup slack or wirelength blowup) or by iteration 3
+  of detailed routing (DRC count failing to decay). `bracket_runner.py` prunes the bottom half
+  at `place`, tails `5_2_route.log` on the survivors, and kills diverging routes by explicit
+  process-group PID rather than burning hours to finish a 100k-DRC run. Summarize each variant
+  with [`scripts/orfs_digest.py`](../scripts/orfs_digest.py) (`METRICS2.1` stage JSONs) rather
+  than grepping raw logs.
 
 Sizing the bracket on a big host: each chip P&R wants ~8–16 threads for its detailed route,
 so on 128 cores you can run **6–8 variants at once** without oversubscribing. That's a whole

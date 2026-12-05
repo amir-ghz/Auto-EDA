@@ -1,0 +1,44 @@
+{
+  "_comment": "Example ASHA P&R bracket spec for scripts/bracket_runner.py. Evaluates all variants through 3_place.odb, prunes the worst half, advances survivors to route+finish while tailing TritonRoute's iteration DRC curve, and selects the smallest 0-DRC die.",
+  "base_design_dir": "orfs_design_chip",
+  "output_root": "brackets/floorplan_sweep",
+  "flow_home": "orfs_flow_patched",
+  "container_runtime": "apptainer",
+  "container_image": "/path/to/orfs.sif",
+  "threads_per_variant": 16,
+  "max_parallel": 6,
+  "asha_early_stop": true,
+  "keep_ratio": 0.5,
+  "min_survivors": 2,
+  "max_iter3_drc": 75000,
+  "max_iter3_ratio_vs_iter1": 0.85,
+  "variants": [
+    {
+      "tag": "tight",
+      "die_override": "3800x4800",
+      "config_vars": {
+        "DIE_AREA": "0 0 3800 4800",
+        "CORE_AREA": "40 40 3760 4760",
+        "PLACE_DENSITY": "0.36"
+      }
+    },
+    {
+      "tag": "nominal",
+      "die_override": "4000x5000",
+      "config_vars": {
+        "DIE_AREA": "0 0 4000 5000",
+        "CORE_AREA": "40 40 3960 4960",
+        "PLACE_DENSITY": "0.32"
+      }
+    },
+    {
+      "tag": "loose",
+      "die_override": "4200x5200",
+      "config_vars": {
+        "DIE_AREA": "0 0 4200 5200",
+        "CORE_AREA": "40 40 4160 5160",
+        "PLACE_DENSITY": "0.28"
+      }
+    }
+  ]
+}

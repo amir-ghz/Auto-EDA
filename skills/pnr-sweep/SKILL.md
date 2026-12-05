@@ -18,20 +18,27 @@ and you can't tell a priori which value closes. (If it's a specific *error*, tha
 
 ## Procedure
 
-1. **Pick 3–8 variants** spanning the uncertain knob. Example: three die/density points around
+1. **Branch from the latest shared `.odb` when upstream inputs are identical.** If synthesis (or
+   placement/CTS) does not change across variants, fork from that checkpoint with
+   [`scripts/branch_from_odb.py`](../../scripts/branch_from_odb.py) instead of re-running
+   upstream stages from scratch:
+   ```bash
+   python3 scripts/branch_from_odb.py orfs_work_base orfs_work_chip_a --stage place
+   ```
+
+2. **Pick 3–8 variants** spanning the uncertain knob. Example: three die/density points around
    your best guess (smaller-tighter, nominal, larger-looser).
 
-2. **Materialize each as a self-contained quadruple** so they never collide:
+3. **Run an ASHA early-stopping bracket (`scripts/bracket_runner.py`) or a shell sweep.**
+   `bracket_runner.py` materializes isolated `(orfs_design_<tag>, orfs_work_<tag>, _bracket_<tag>.log)`
+   trees, screens all variants at `3_place.odb` (pruning the worst fraction by placement WNS,
+   utilization, and estimated wirelength), advances survivors to routing, and terminates
+   diverging TritonRoute runs early by explicit child process-group PID:
+   ```bash
+   python3 scripts/bracket_runner.py bracket_spec.json --json-out reports/bracket_summary.json
    ```
-   orfs_design_chip<N>/config.mk   (the varied knob)
-   orfs_work_chip<N>/              (its build tree)
-   run_chip<N>.sh                  (its runner)
-   reports/_chip<N>.log            (its log)
-   ```
-   `templates/flow/sweep.sh.tmpl` generates these from a base config + a knob list.
-
-3. **Launch concurrently, sized to the host.** Each chip P&R wants ~8–16 detailed-route
-   threads, so on a 128-core box run 6–8 variants at once without oversubscribing:
+   For simple shell sweeps without early-stopping, `templates/flow/sweep.sh.tmpl` generates
+   distinct workdirs from a base config + knob list:
    ```bash
    for N in a b c; do setsid bash run_chip_${N}.sh > reports/_chip_${N}.log 2>&1 & done
    ```
@@ -39,8 +46,10 @@ and you can't tell a priori which value closes. (If it's a specific *error*, tha
 4. **Thread each variant's detailed route** (`NUM_CORES=16`) — TritonRoute is the one
    embarrassingly parallel stage. Do NOT expect global route to thread; that's why you bracket.
 
-5. **Pick the winner:** among variants that reached **0 DRC**, keep the **smallest die**. Record
-   the losers and why (so the design log shows the search, not just the answer).
+5. **Inspect results via `scripts/orfs_digest.py`, never raw multi-MB logs.** `orfs_digest.py`
+   reads ORFS `METRICS2.1` stage JSONs and the TritonRoute iteration curve in ~40 lines.
+   Among variants that reached **0 DRC**, keep the **smallest die**, and record the pruned/losing
+   variants in the build log.
 
 ## Sizing rule of thumb
 `concurrent_variants ≈ host_cores / threads_per_variant`. 128 cores, 16 threads → ~8 variants.
