@@ -97,13 +97,18 @@ def extract_sdc_clocks(sdc_path: str) -> List[Tuple[str, float]]:
     return clocks
 
 
+def expand_design_vars(raw_val: str, design_dir: str) -> str:
+    return raw_val.replace("$(DESIGN_DIR)", design_dir).replace("${DESIGN_DIR}", design_dir)
+
+
 def expand_verilog_files(raw_val: str, design_dir: str) -> List[str]:
+    expanded = expand_design_vars(raw_val, design_dir)
     files: List[str] = []
-    for tok in raw_val.split():
+    for tok in expanded.split():
         if "$" in tok:
             continue
         p = tok if os.path.isabs(tok) else os.path.join(design_dir, tok)
-        hits = glob.glob(p)
+        hits = glob.glob(os.path.normpath(p))
         files.extend(h for h in hits if os.path.isfile(h))
     return sorted(set(files))
 
@@ -204,9 +209,10 @@ def main() -> int:
         add_check("drc_report_freshness", False, "Missing 5_route_drc.rpt or 5_2_route.odb")
 
     # 2. SDC clock integrity
-    sdc_cfg = cfg.get("SDC_FILE", os.path.join(ddir, "constraint.sdc"))
+    sdc_cfg = expand_design_vars(cfg.get("SDC_FILE", os.path.join(ddir, "constraint.sdc")), ddir)
     if not os.path.isabs(sdc_cfg):
         sdc_cfg = os.path.join(ddir, sdc_cfg)
+    sdc_cfg = os.path.normpath(sdc_cfg)
     final_sdc = os.path.join(res_dir, "6_1_fill.sdc")
     if not os.path.isfile(final_sdc):
         final_sdc = os.path.join(res_dir, "4_cts.sdc")

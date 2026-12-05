@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Output Feature SRAM Band (4 KB)",
+    "subtitle": "4 x fakeram45_256x32 · anchored flush top",
+    "box_um": [32, 616, 508, 686],
+    "outline_rgba": [255, 220, 105, 210]
+  },
+  {
+    "title": "Escape Channel & Dual-Clock Fabric",
+    "subtitle": "Crossbar · 400 MHz datapath / 100 MHz CSR",
+    "box_um": [32, 462, 508, 608],
+    "outline_rgba": [130, 215, 255, 195]
+  },
+  {
+    "title": "2x2 Hardened Systolic PE Array",
+    "subtitle": "4 x pe_tile (16 INT8 MAC/cyc · 256 B SRAM/tile)",
+    "box_um": [32, 124, 508, 452],
+    "outline_rgba": [255, 200, 90, 210]
+  },
+  {
+    "title": "Input Activation SRAM Band (4 KB)",
+    "subtitle": "4 x fakeram45_256x32 · anchored bottom",
+    "box_um": [32, 32, 508, 106],
+    "outline_rgba": [255, 220, 105, 210]
+  }
+]

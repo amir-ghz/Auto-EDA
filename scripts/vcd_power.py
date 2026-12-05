@@ -6,7 +6,7 @@ iverilog/vvp VCD waveform (`rtl-verify`) combined with extracted post-route
 parasitics (`6_final.spef`).
 
 Auto-discovers liberty files from 6_report.log (or --lib flags), generates a
-self-contained OpenROAD Tcl script using `read_power_activities -scope <scope> -vcd <file>`,
+self-contained OpenROAD Tcl script using `read_vcd -scope <scope> <file>`,
 and runs it inside the pinned ORFS Apptainer/Docker container (or native openroad).
 
 Usage:
@@ -81,7 +81,7 @@ def build_sta_tcl(art: Dict[str, Any], vcd_path: str, scope: Optional[str]) -> s
     else:
         lines.append("estimate_parasitics -global_routing")
     scope_arg = f"-scope {scope} " if scope else ""
-    lines.append(f"read_power_activities {scope_arg}-vcd {os.path.abspath(vcd_path)}")
+    lines.append(f"read_vcd {scope_arg}{os.path.abspath(vcd_path)}")
     lines.append("puts \"=== AUTO_EDA_VCD_POWER_BEGIN ===\"")
     lines.append("report_power")
     lines.append("puts \"=== AUTO_EDA_VCD_POWER_END ===\"")

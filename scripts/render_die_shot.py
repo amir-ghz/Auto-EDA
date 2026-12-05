@@ -196,19 +196,16 @@ if do_sram:
         if not nm.lower().startswith(sram_prefixes):
             continue
         b = cell.bbox()
-        if b.empty():
-            if nm in FAKERAM_FALLBACK_UM:
-                cw, ch = FAKERAM_FALLBACK_UM[nm][0] * scale, FAKERAM_FALLBACK_UM[nm][1] * scale
-            else:
-                continue
-        else:
+        if nm in FAKERAM_FALLBACK_UM:
+            # Always use authoritative LEF macro size * detected GDS scale (handles 1x or empty stubs)
+            cw, ch = FAKERAM_FALLBACK_UM[nm][0] * scale, FAKERAM_FALLBACK_UM[nm][1] * scale
+        elif not b.empty():
             cw, ch = b.width() * dbu, b.height() * dbu
+        else:
+            continue
         if cw < 8.0 or ch < 8.0:
             continue
-        # Preserve cell bbox scale (in streamed chip GDS, child fakeram cells may also be 10x or 1x)
-        cs = 10.0 if (cw > 600.0 and "2048" not in nm and "4096" not in nm) else (
-            scale if cw > 400.0 else 1.0
-        )
+        cs = scale if (nm in FAKERAM_FALLBACK_UM or cw > 300.0) else 1.0
         for li in ly.layer_indexes():
             cell.shapes(li).clear()
         g = 1.0 * cs
@@ -413,7 +410,7 @@ def run_klayout_masks(cfg: Dict[str, Any], sif: Optional[str], docker_img: Optio
             os.unlink(py_script)
 
 
-def composite_masks(mask_dir: str, palette_name: str, out_png: str) -> Tuple[int, int]:
+def composite_masks(mask_dir: str, palette_name: str, out_png: str, die_w_um: float = 3000.0) -> Tuple[int, int]:
     try:
         import numpy as np
         from PIL import Image, ImageFilter
@@ -422,6 +419,8 @@ def composite_masks(mask_dir: str, palette_name: str, out_png: str) -> Tuple[int
 
     Image.MAX_IMAGE_PIXELS = None
     recipe = PALETTES[palette_name]
+    # Scale top-metal PDN alpha smoothly on compact dies (<2.5 mm) so wide straps stay delicate
+    pdn_atten = min(1.0, max(0.32, die_w_um / 2600.0))
 
     def hx(c: str) -> "np.ndarray":
         return np.array([int(c[i : i + 2], 16) / 255.0 for i in (1, 3, 5)], dtype=np.float32)
@@ -451,11 +450,12 @@ def composite_masks(mask_dir: str, palette_name: str, out_png: str) -> Tuple[int
         raw = load_mask(tag)
         if raw is None:
             continue
+        eff_alpha = alpha * pdn_atten if key in ("m8", "m9", "m10") else alpha
         m = np.clip(raw * gain, 0, 1)
         cache[key] = m
         if acc is None:
             acc = np.ones(m.shape + (3,), dtype=np.float32)
-        acc *= 1.0 - (alpha * hx(col))[None, None, :] * m[..., None]
+        acc *= 1.0 - (eff_alpha * hx(col))[None, None, :] * m[..., None]
 
     if acc is None:
         sys.exit(f"FATAL: no mask_*.png files found in {mask_dir}")
@@ -646,7 +646,7 @@ def main() -> int:
         if os.path.exists(prep_gds):
             os.unlink(prep_gds)
 
-    w_px, h_px = composite_masks(mask_dir, args.palette, out_png)
+    w_px, h_px = composite_masks(mask_dir, args.palette, out_png, float(meta["die_um"][0]))
 
     labeled_path: Optional[str] = None
     if args.labels:

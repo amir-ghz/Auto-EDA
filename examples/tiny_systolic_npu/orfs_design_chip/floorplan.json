@@ -1,0 +1,58 @@
+{
+  "_comment": "Packed 3-band floorplan for tiny_systolic_npu (540 x 720 um). Bottom band: 4 activation SRAMs. Middle band: 2x2 hardened pe_tile array. Top band (flush top): 4 output SRAMs. Leaves a ~155 um full-width central routing escape channel.",
+  "die": {"w": 540, "h": 720, "margin": 36, "gap": 28},
+  "macros": {
+    "pe_tile":          {"count": 4},
+    "fakeram45_256x32": {"count": 8, "size": [78.66, 64.40]}
+  },
+  "bands": [
+    {
+      "name": "act_sram_band",
+      "anchor": "bottom",
+      "regions": [
+        {
+          "name": "act_banks",
+          "cell": "fakeram45_256x32",
+          "select": "ACT_BANK",
+          "count": 4,
+          "sort_key": "ACT_BANK",
+          "layout": "linear_grid",
+          "cols": 4,
+          "pitch": [116.0, 80.0]
+        }
+      ]
+    },
+    {
+      "name": "systolic_pe_band",
+      "anchor": "bottom",
+      "regions": [
+        {
+          "name": "tiles",
+          "cell": "pe_tile",
+          "count": 4,
+          "layout": "index_grid",
+          "row_key": "ROW",
+          "col_key": "COL",
+          "pitch": [null, 175.0],
+          "spread_x": true
+        }
+      ]
+    },
+    {
+      "name": "out_sram_band",
+      "anchor": "top",
+      "regions": [
+        {
+          "name": "out_banks",
+          "cell": "fakeram45_256x32",
+          "select": "OUT_BANK",
+          "count": 4,
+          "sort_key": "OUT_BANK",
+          "layout": "linear_grid",
+          "cols": 4,
+          "pitch": [116.0, 80.0]
+        }
+      ]
+    }
+  ]
+}

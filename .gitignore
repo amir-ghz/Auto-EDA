@@ -3,12 +3,18 @@
 
 # ORFS build trees (rebuildable from frozen configs)
 orfs_work*/
+examples/*/work/
+examples/*/blocks/*.gds
 orfs_flow_patched/
 orfs_flow/
 results/
 logs/
 objects/
 reports/layer_masks/
+
+# simulation binaries & waveforms
+*.vvp
+*.vcd
 
 # large layout artifacts
 *.gds
