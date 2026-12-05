@@ -39,21 +39,37 @@ rules that cost days to learn, and the operating model, so a researcher can poin
 their RTL and get a real, defensible, DRC-clean layout — and spend their own time on the
 design instead of the closure.
 
+<p align="center">
+  <img src="docs/assets/tiny_systolic_npu_die_labeled.png" width="640" alt="tiny_systolic_npu routed 45nm GDS die plot">
+</p>
+
+> **Example output ([`examples/tiny_systolic_npu/`](examples/tiny_systolic_npu/)):** `540 × 720 µm` (`0.389 mm²`) at 45 nm (`FreePDK45/NanGate45`), 12 macros (2×2 hardened `pe_tile` array + 8 `fakeram45_256x32` SRAM banks), 4,200 top-level standard cells, **0 DRC violations**, `fmax = 928 MHz` on the 400 MHz datapath / 100 MHz CSR domains, `15.9 mW` post-route `VCD + SPEF` power — rebuilt from RTL to labeled figure in ~2.5 minutes with one command (`bash examples/tiny_systolic_npu/build_all.sh`). *Disclosure: composited from the routed `6_final.gds` masks via [`scripts/render_die_shot.py`](scripts/render_die_shot.py); standard-cell placement, block internals, routing, clock tree, PDN, and macro outlines are real routed geometry; SRAM bank interiors, channel density fill, and seal ring are representative.*
+
 ## What you get
 
 - **A flow that closes.** Hierarchical block→chip physical design on OpenROAD-Flow-Scripts:
-  each block hardened to a LEF/lib/GDS abstract, then assembled and routed to 0 DRC.
+  each block hardened to a LEF/lib/GDS abstract, then assembled and routed to 0 DRC — with a
+  complete worked multi-macro reference design ([`examples/tiny_systolic_npu/`](examples/tiny_systolic_npu/)).
 - **A troubleshooting map.** Ten hard rules and a symptom→fix table covering the failure modes
   that cost days to diagnose the first time (`PDN-0006`, `MPL-0020`, `GRT-0118`, silent
   platform variable overrides, router divergence, the 10× GDS scale quirk).
-- **Agent roles and skills.** Seven specialist roles and eight procedures, in the Claude Code /
-  Agent SDK skill format, so the repo drops in as a plugin — or reads as a plain human runbook.
-- **Templates and scripts.** Parameterized `config.mk`, SDC, block/chip/sweep runners, an OBS
-  layer-treaty checker, a signoff report parser, and a config-driven macro-placement generator.
+- **Agent roles, skills, and multi-harness support.** Seven specialist roles and eleven
+  procedures, shipping as a Claude Code plugin ([`.claude-plugin/plugin.json`](.claude-plugin/plugin.json)),
+  a universal [`AGENTS.md`](AGENTS.md) (Codex, Cursor, Gemini CLI, Antigravity), a zero-dependency
+  stdio MCP server ([`scripts/auto_eda_mcp.py`](scripts/auto_eda_mcp.py)), and a plain human runbook.
+- **Deterministic CLI tools (`scripts/`).** Structured `METRICS2.1` workdir digests
+  (`orfs_digest.py`), `.odb` checkpoint branching (`branch_from_odb.py`), two-rung ASHA
+  early-stopping brackets (`bracket_runner.py`), spatial DRC/congestion clustering + 2D heatmaps
+  (`drc_spatial_digest.py`), OpenSTA critical-path-to-RTL mapping (`sta_to_rtl.py`), SRAM
+  banking/consolidation + binary GDSII stub generation (`plan_srams.py`), `VCD + SPEF` post-route
+  power (`vcd_power.py`), out-of-band signoff auditing (`verify_signoff.py`), and `booktabs`
+  LaTeX table export (`area_report.py --emit-latex`).
 - **A measurement methodology.** A defensible, node-labeled area/memory/power comparison, with
-  an honesty doctrine that keeps measured and scaled numbers separate.
-- **A figure pipeline.** A photoreal die shot composited from the real routed GDS, plus the
-  disclosure caption that keeps it honest.
+  an honesty doctrine — enforced in code by `verify_signoff.py` — that keeps measured and scaled
+  numbers separate.
+- **A standalone figure pipeline.** [`scripts/render_die_shot.py`](scripts/render_die_shot.py)
+  composites a photoreal die shot directly from any routed GDS (`nv-dark`, `gold`, `blueprint`),
+  paired with the mandatory disclosure caption.
 
 ## Scope
 
@@ -168,25 +184,32 @@ Auto-EDA has four layers. Each is a directory in this repo you can read and modi
 │  Each is a system-prompt + tool set + when-to-use.                    │
 ├──────────────────────────────────────────────────────────────────────┤
 │  SKILLS  (skills/*/SKILL.md)                                           │
-│  Reusable procedures the agents invoke: rtl-verify, block-harden,     │
-│  chip-assemble, congestion-doctor, area-audit, pnr-sweep, die-figure, │
-│  node-port. Each is a checklist + the exact commands + the traps.     │
+│  Reusable procedures the agents invoke: sram-planner, rtl-verify,      │
+│  block-harden, chip-assemble, congestion-doctor, timing-doctor,        │
+│  area-audit, pnr-sweep, die-figure, node-port, postmortem-distill.     │
 ├──────────────────────────────────────────────────────────────────────┤
-│  TEMPLATES  (templates/*)                                              │
-│  Parameterized config.mk, constraint.sdc, run_block.sh, run_chip.sh,  │
-│  build_all.sh, sweep.sh, route-layer TCL — the frozen-config pattern. │
+│  SCRIPTS + MCP  (scripts/*)                                            │
+│  Deterministic helpers: orfs_digest, branch_from_odb, bracket_runner,  │
+│  drc_spatial_digest, sta_to_rtl, plan_srams, verify_obs_treaty,        │
+│  gen_macro_placement, vcd_power, verify_signoff, area_report,          │
+│  render_die_shot, postmortem_distill, bootstrap_toolchain, auto_eda_mcp│
 ├──────────────────────────────────────────────────────────────────────┤
-│  RULES + DOCS  (docs/*)                                                │
-│  Philosophy, toolchain, flow, the hard rules, parallelism strategy,   │
-│  area methodology, and the figure pipeline.                          │
+│  TEMPLATES + EXAMPLES  (templates/*, examples/tiny_systolic_npu/*)     │
+│  Parameterized config.mk, constraint.sdc, run_block.sh, run_chip.sh,   │
+│  orfs_recover_power.patch, plus a runnable 0-DRC 45nm reference NPU.   │
+├──────────────────────────────────────────────────────────────────────┤
+│  RULES + DOCS  (docs/*, AGENTS.md)                                     │
+│  Philosophy, toolchain, flow, the hard rules, parallelism strategy,    │
+│  area methodology, and the figure pipeline.                            │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-**Why this shape?** Skills and agents are *portable across LLM harnesses*. The skills here
-are written in the Claude Code / Agent SDK skill format (a `SKILL.md` with YAML frontmatter),
-so this whole repo can be dropped in as a **Claude Code plugin** (see
-[`.claude-plugin/plugin.json`](.claude-plugin/plugin.json)) — but the content is plain
-Markdown and shell/TCL/Python, so it is useful to *any* agent or even a human operator.
+**Why this shape?** Skills and agents are *portable across LLM harnesses*. The skills ship in
+the `SKILL.md` format used by **Claude Code** ([`.claude-plugin/plugin.json`](.claude-plugin/plugin.json)),
+**Codex**, **Cursor**, and **Antigravity** (via [`AGENTS.md`](AGENTS.md)), and every helper in
+`scripts/` is also exposed over stdio JSON-RPC by [`scripts/auto_eda_mcp.py`](scripts/auto_eda_mcp.py)
+with zero pip dependencies — while remaining plain Markdown, shell, Tcl, and Python for a human
+operator.
 
 ## 5. The toolchain
 
@@ -288,14 +311,17 @@ against a fresh design, but they read fine as human runbooks too.
 
 | skill | what it does | key traps it encodes |
 |---|---|---|
-| [rtl-verify](skills/rtl-verify/SKILL.md) | iverilog testbench harness, bit-exact vs golden | folded/pipelined variants must be proven equivalent to their reference |
-| [block-harden](skills/block-harden/SKILL.md) | take one block RTL → LEF+lib+GDS abstract | the layer treaty; obstruction verification; MACRO_PLACE_HALO |
+| [sram-planner](skills/sram-planner/SKILL.md) | map logical stores to SRAM macros (`plan_srams.py`) | halo + channel overhead of over-banking; binary GDSII stubs for `make gds` |
+| [rtl-verify](skills/rtl-verify/SKILL.md) | iverilog testbench harness + VCD dump, bit-exact vs golden | folded/pipelined variants must be proven equivalent to their reference |
+| [block-harden](skills/block-harden/SKILL.md) | take one block RTL → LEF+lib+GDS abstract | the layer treaty; obstruction verification; `MACRO_PLACE_HALO` |
 | [chip-assemble](skills/chip-assemble/SKILL.md) | top synth + macro placement + full P&R | platform `=` overrides win; escaped odb names; packed flush-band floorplan |
-| [congestion-doctor](skills/congestion-doctor/SKILL.md) | recover a route that won't close | spreading a macro array *worsens* congestion; don't starve layers; escape channels |
-| [area-audit](skills/area-audit/SKILL.md) | parse signoff, build the comparison table | memory dominance is usually the class norm; per-unit normalization |
-| [pnr-sweep](skills/pnr-sweep/SKILL.md) | fire a parallel bracket of P&R trials | distinct workdirs; thread the detailed route; smallest 0-DRC wins |
-| [die-figure](skills/die-figure/SKILL.md) | GDS → photoreal die-shot + honest caption | the 10× GDS-scale quirk; representative-structure disclosure |
+| [congestion-doctor](skills/congestion-doctor/SKILL.md) | spatial DRC/congestion clustering + route recovery | spreading a macro array *worsens* congestion; don't starve layers; escape channels |
+| [timing-doctor](skills/timing-doctor/SKILL.md) | OpenSTA path decomposition → Yosys RTL `file:line` (`sta_to_rtl.py`) | macro setup arcs vs wire RC vs Yosys `SYNTH_STRATEGY` vs true logic depth |
+| [area-audit](skills/area-audit/SKILL.md) | out-of-band signoff audit + `VCD+SPEF` power + `booktabs` LaTeX | timestamp/SDC/macro integrity (`verify_signoff.py`); measured vs scaled split |
+| [pnr-sweep](skills/pnr-sweep/SKILL.md) | `.odb` checkpoint branching + two-rung ASHA brackets | prune bad floorplans at `3_place`; kill diverging DRT early by explicit PGID |
+| [die-figure](skills/die-figure/SKILL.md) | standalone GDS → photoreal die-shot (`render_die_shot.py`) | auto-detects 10× GDS scale; cached layer masks; mandatory disclosure caption |
 | [node-port](skills/node-port/SKILL.md) | migrate the design to another open PDK (e.g. ASAP7) | re-harden every block; new SRAM abstracts; predictive-node caveat |
+| [postmortem-distill](skills/postmortem-distill/SKILL.md) | diff failed vs 0-DRC runs into a new Hard Rule | capture physical root causes so no failure mode is paid for twice |
 
 ## 9. The hard rules
 
@@ -434,22 +460,19 @@ execution, recovery, and bookkeeping are the agent's.
 git clone https://github.com/amir-ghz/Auto-EDA.git
 cd Auto-EDA
 
-# 1. Read the flow and the rules (30 min, saves you days):
-#    docs/02_FLOW.md, docs/03_HARD_RULES.md
+# 1. Verify your container + simulator stack and extract the patched ORFS flow:
+bash scripts/bootstrap_toolchain.sh --check --sif /path/to/orfs.sif
 
-# 2. Get the toolchain (one container pins everything):
-#    docs/01_TOOLCHAIN.md  — build/pull the ORFS Apptainer image + iverilog + OpenRAM
+# 2. Run the complete 45 nm worked example end-to-end (~2.5 min -> 0-DRC GDS + die shot):
+ORFS_SIF=/path/to/orfs.sif bash examples/tiny_systolic_npu/build_all.sh
 
-# 3. Use it as a Claude Code plugin (agents + skills load automatically):
-#    add this repo via the plugin manifest in .claude-plugin/plugin.json
-#    then just tell the orchestrator about your design.
+# 3. Render a photorealistic die shot standalone from ANY routed GDSII:
+python3 scripts/render_die_shot.py my_chip.gds -o fig_die.png --sif /path/to/orfs.sif --palette nv-dark
 
-# 4. Or drive it by hand from the templates:
-cp -r templates/design  my_chip/orfs_design_myblock
-#    edit config.mk + constraint.sdc for your block, then:
-bash templates/flow/run_block.sh   my_chip/orfs_design_myblock  my_chip/orfs_work_myblock
-#    ...repeat per block, then assemble:
-bash templates/flow/run_chip.sh    # top synth → placement → P&R → GDS
+# 4. Use with your coding agent:
+#    • Claude Code: load via .claude-plugin/plugin.json
+#    • Codex / Cursor / Antigravity: AGENTS.md + skills/*/SKILL.md load automatically
+#    • Any MCP client: register `python3 scripts/auto_eda_mcp.py` (stdio, zero pip deps)
 ```
 
 ## 15. Repository layout
@@ -457,43 +480,40 @@ bash templates/flow/run_chip.sh    # top synth → placement → P&R → GDS
 ```
 Auto-EDA/
 ├── README.md                      ← you are here
+├── AGENTS.md                      operating instructions for Codex / Cursor / Antigravity
 ├── LICENSE                        Auto-EDA Attribution License (credit + copyright required)
 ├── CITATION.cff                   how to cite Auto-EDA
 ├── CONTRIBUTING.md
-├── .claude-plugin/plugin.json     makes the repo an installable Claude Code plugin
-├── docs/
-│   ├── 00_PHILOSOPHY.md           why agentic EDA; the goals/loops/honesty in depth
-│   ├── 01_TOOLCHAIN.md            every tool, install, the container, the one patch
-│   ├── 02_FLOW.md                 the hierarchical block→chip pipeline in full
-│   ├── 03_HARD_RULES.md           the lessons + symptom→fix troubleshooting map
-│   ├── 04_PARALLELISM.md          config brackets, threading, the research fan-out schema
-│   ├── 05_AREA_METHODOLOGY.md     area/SRAM comparison + node scaling + honesty
-│   └── 06_FIGURES.md              the die-photo pipeline + disclosure doctrine
-├── skills/                        reusable procedures (SKILL.md each)
-│   ├── rtl-verify/  block-harden/  chip-assemble/  congestion-doctor/
-│   └── area-audit/  pnr-sweep/     die-figure/      node-port/
-├── agents/                        role definitions the orchestrator spawns
-├── templates/                     parameterized config.mk / sdc / run_*.sh / sweep.sh
-├── scripts/                       generic helpers (OBS treaty check, area parse, placement gen)
-└── examples/                      runnable floorplan spec (a generic packed macro layout)
+├── .claude-plugin/plugin.json     installable Claude Code plugin manifest
+├── docs/                          philosophy, toolchain, flow, hard rules, parallelism, area, figures
+├── skills/                        11 reusable procedures (SKILL.md each)
+├── agents/                        7 specialist role definitions spawned by eda-orchestrator
+├── templates/                     parameterized config.mk / sdc / run_*.sh / orfs_recover_power.patch
+├── scripts/                       15 deterministic CLI tools + zero-dependency stdio MCP server
+└── examples/
+    ├── example_floorplan.json     generic 3-band floorplan spec
+    ├── example_bracket.json       ASHA early-stopping bracket spec for bracket_runner.py
+    └── tiny_systolic_npu/         end-to-end 45 nm hierarchical NPU (RTL → 0-DRC GDS → figure)
 ```
 
 ## 16. Roadmap
 
 Auto-EDA is meant to *improve itself* as it is used. The self-improvement loop: every time
-the flow hits a new failure mode, the fix goes into `docs/03_HARD_RULES.md` and the relevant
-skill — so the next design never rediscovers it. Concrete next steps:
+the flow hits a new failure mode, [`postmortem-distill`](skills/postmortem-distill/SKILL.md)
+diffs the failing and clean workdirs into `docs/03_HARD_RULES.md` and the relevant skill — so
+the next design never rediscovers it. Concrete status & next steps:
 
+- **[x] A fully open worked example** — [`examples/tiny_systolic_npu/`](examples/tiny_systolic_npu/)
+  ships complete RTL, bit-exact testbenches, hierarchical hardening, and 1-command 0-DRC closure.
+- **[x] SRAM banking & consolidation planner** — [`scripts/plan_srams.py`](scripts/plan_srams.py)
+  quantifies halo/channel overhead, generates Verilog wrappers, and writes binary GDSII stubs.
+- **[x] Two-rung ASHA bracket orchestrator + `.odb` branching** — [`scripts/bracket_runner.py`](scripts/bracket_runner.py)
+  and [`scripts/branch_from_odb.py`](scripts/branch_from_odb.py).
+- **[x] Workload-driven `VCD + SPEF` power & out-of-band signoff audit** — [`scripts/vcd_power.py`](scripts/vcd_power.py)
+  and [`scripts/verify_signoff.py`](scripts/verify_signoff.py).
 - **[ ] ASAP7 node-port validated end-to-end** — turn the analytic advanced-node scaling
-  into a real routed layout (the `node-port` skill exists; validate it end-to-end on a real design).
-- **[ ] Bank-consolidation pass** — fewer, larger SRAM tiles → faster P&R *and* less halo
-  overhead.
-- **[ ] A `sweep.sh` sweep-orchestrator** that auto-generates the bracket workdirs and picks
-  the winner, so the human doesn't hand-roll chipN dirs.
-- **[ ] Power signoff from a real activity vector**, not ORFS default activity.
+  into a real routed layout on `tiny_systolic_npu`.
 - **[ ] More PDKs** — sky130 real-fab target for a tapeout flex; gf180.
-- **[ ] A fully open worked example** — a small design whose RTL can ship with the repo, so the
-  whole flow is reproducible end-to-end by a reader.
 
 ## 17. Honesty & limitations
 

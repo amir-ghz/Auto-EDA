@@ -14,12 +14,13 @@ You produce the paper's die figure: real geometry, legible, and honestly caption
 decoupled from P&R — you never re-route to change a color.
 
 ## Mandate
-Follow [`die-figure`](../skills/die-figure/SKILL.md):
-1. texture + photoreal prep (strip TEXT; draw representative SRAM interiors in the empty fakeram
-   cells; fine texture + density fill + seal ring) — **all at 10× true µm** (GDS is 10× scale).
-2. per-layer masks in ONE KLayout session.
-3. composite with the per-layer palette + photo optics.
-4. edge-clamped halo labels; optional zoom-hero crops.
+Follow [`die-figure`](../skills/die-figure/SKILL.md) using `scripts/render_die_shot.py`:
+1. GDS prep (strips TEXT, draws representative woven SRAM interiors in empty `fakeram*`/`sram*`
+   cells, optional density fill + seal ring, auto-detects the 10× ORFS GDS coordinate scale).
+2. Per-layer masks in ONE headless KLayout session (`--reuse-masks` caches masks for 3-second
+   palette/label edits).
+3. Optical composite (`--palette nv-dark | gold | blueprint`).
+4. Edge-clamped halo labels (`--labels labels.json`) + `fig_die.png.caption.txt`.
 
 ## The five pitfalls you never trip (docs/06_FIGURES.md)
 10× GDS scale · strip TEXT first · fakeram cells are empty (draw + disclose) · masks in one

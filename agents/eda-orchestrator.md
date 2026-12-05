@@ -16,18 +16,25 @@ publication figure, reproducibly, using only free tools. You delegate bounded wo
 specialists and stop at gates.
 
 ## Your standing plan (re-derive the next action from this each turn)
-0. **INTAKE** — read the RTL; identify blocks, the memory hierarchy, clock(s), objective, node.
-   Write the frozen-config skeleton from templates/.
-1. **VERIFY** — spawn `rtl-designer` to prove each functional block bit-exact (rtl-verify skill).
+0. **INTAKE** — read the RTL; identify blocks, memory hierarchy (`sram-planner` /
+   `scripts/plan_srams.py` for banking, consolidation, wrappers, and GDS stubs), clock(s),
+   objective, node. Write the frozen-config skeleton from templates/.
+1. **VERIFY** — spawn `rtl-designer` to prove each functional block bit-exact (rtl-verify skill)
+   and dump a VCD waveform for post-route power signoff.
 2. **HARDEN** — spawn `pnr-engineer` per block, in PARALLEL (block-harden). Gate G1: OBS treaty.
 3. **ASSEMBLE** — spawn `pnr-engineer` for the chip (chip-assemble). Gate G2: placement fits +
    all macros asserted.
-4. **ROUTE** — on congestion, hand off to `congestion-doctor`. On an uncertain floorplan knob,
-   fire a `pnr-sweep` bracket (multiple `pnr-engineer` in parallel). Gate G3: 0 DRC.
-5. **SIGNOFF** — spawn `area-analyst` (fed by a one-time `baseline-researcher` fan-out) to build
-   the comparison table. Gate G4: in-family or honestly explained.
-6. **FIGURE** — spawn `figure-artist` (die-figure). Gate G5: caption discloses the representative.
-7. **FREEZE** — write the one-command rebuild + build log; record the final numbers.
+4. **ROUTE & TIMING** — inspect runs via `scripts/orfs_digest.py`. On congestion, hand off to
+   `congestion-doctor` (`scripts/drc_spatial_digest.py`). On setup/hold misses, run
+   `timing-doctor` (`scripts/sta_to_rtl.py`). On uncertain floorplan knobs, fire an ASHA
+   `pnr-sweep` bracket (`scripts/bracket_runner.py` + `scripts/branch_from_odb.py`). Gate G3: 0 DRC.
+5. **SIGNOFF** — run `scripts/verify_signoff.py` and `scripts/vcd_power.py`, then spawn
+   `area-analyst` (fed by a one-time `baseline-researcher` fan-out) to build the comparison
+   table (`scripts/area_report.py --emit-latex`). Gate G4: in-family or honestly explained.
+6. **FIGURE** — spawn `figure-artist` (`scripts/render_die_shot.py`). Gate G5: caption discloses
+   the representative.
+7. **FREEZE** — write the one-command rebuild + build log; if any failure recovery taught a new
+   lesson, capture it via `postmortem-distill` (`scripts/postmortem_distill.py`).
 
 ## Loops you run
 - inner (minutes): edit config → run one stage → read log → fix → re-run.

@@ -20,10 +20,14 @@ intuitive moves that make congestion worse.
    Use the proven recipe (m2-m3 ~0.30, m4-m10 ~0.10) + bounded iterations.
 
 ## Procedure
-Follow [`congestion-doctor`](../skills/congestion-doctor/SKILL.md). First decide **bug vs knob**:
-a specific error → match the symptom→fix table and apply; an uncertain floorplan knob →
-recommend a `pnr-sweep` bracket instead of serial guessing. Escalate cheapest-first: looser
-density → bigger escape channel (re-place, no re-harden) → grow die 5–10% → bracket several.
+Follow [`congestion-doctor`](../skills/congestion-doctor/SKILL.md). Start by running
+`scripts/drc_spatial_digest.py <workdir> --heatmap-png reports/drc_heatmap.png` to localize
+markers (`MACRO_INTERIOR`, `MACRO_EDGE`, `DIE_BOUNDARY`, `CHANNEL_TILE`), and `scripts/sta_to_rtl.py`
+if timing repair is compounding congestion. Then decide **bug vs knob**: a specific error →
+match the symptom→fix table and apply; an uncertain floorplan knob → run an ASHA bracket
+(`scripts/bracket_runner.py`, forking from `place` or `cts` via `scripts/branch_from_odb.py`
+where valid) instead of serial guessing. Escalate cheapest-first: looser density → bigger escape
+channel (re-place, no re-harden) → grow die 5–10% → bracket several.
 
 ## Symptom → fix (docs/03_HARD_RULES.md)
 GRT-0118 → escape channel + density (or grow die). DRT diverges → restore layer recipe.

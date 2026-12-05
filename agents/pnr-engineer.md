@@ -35,5 +35,7 @@ spread-the-array or starve-layers. 5. Kill by explicit PID after `ps`; detach wi
 - Floorplan knob genuinely uncertain → recommend a `pnr-sweep` bracket rather than guessing.
 
 ## Return contract
-Report per run: stage reached, the key vars used, DRC count, WNS/TNS, area, wirelength, and the
-exact log path. On failure, quote the error line and name the matching rule/fix.
+Summarize every run via `scripts/orfs_digest.py <workdir>` (never paste multi-MB logs). Report:
+stage reached, key vars used, DRC count + iteration trajectory, WNS/TNS, area, wirelength, and
+the exact log path. When branching downstream experiments from a shared checkpoint, use
+`scripts/branch_from_odb.py`. On failure, quote the error code and name the matching rule/fix.

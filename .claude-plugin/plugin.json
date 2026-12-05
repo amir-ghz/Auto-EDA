@@ -1,7 +1,7 @@
 {
   "name": "auto-eda",
-  "version": "0.1.0",
-  "description": "Agentic, open-source RTL-to-GDS physical-design workflow for any synthesizable digital design: skills + specialist agents that drive Yosys/OpenROAD/KLayout to a DRC-clean layout, with area comparison and publication die figures.",
+  "version": "0.2.0",
+  "description": "Agentic, open-source RTL-to-GDS physical-design workflow for any synthesizable digital design: hierarchical ORFS closure, ASHA parallel brackets, spatial DRC/STA doctors, out-of-band signoff auditing, and photorealistic GDS die figures.",
   "author": {
     "name": "Amir Ghazizadeh",
     "url": "https://github.com/amir-ghz/Auto-EDA"
