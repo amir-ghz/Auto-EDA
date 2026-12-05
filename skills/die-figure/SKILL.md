@@ -12,29 +12,46 @@ description: >
 (labeled + graded), and *honest* (a caption disclosing every representative structure). Fully
 decoupled from P&R — re-render in minutes, never re-route to change a color.
 
-## Procedure (four scripted steps; ~25–35 min, ~3 min if masks cached)
+## Procedure (`scripts/render_die_shot.py`; ~3 min cold, ~3 sec if masks cached)
 
-1. **Texture + photoreal prep** (KLayout `-zz -b`):
-   - copy `6_final.gds → 6_final_render.gds`,
-   - **strip all TEXT records** (instance-name strings render as noise),
-   - draw a **representative** SRAM bitcell-array pattern inside the empty fakeram black-box
-     cells (they carry no bitcell GDS — standard for macros),
-   - add fine woven SRAM texture, density-fill tiles across channels (with macro keep-outs),
-     and a seal ring.
-   - ⚠ **Draw everything at 10× true µm** — the chip GDS is internally 10× (def2stream quirk;
-     a 4 mm die is a 40000-"µm" bbox). This is hard rule 7.
+Run the standalone renderer directly on `6_final.gds` (never mutates the signoff GDS):
 
-2. **Layer masks** (KLayout `-z -nc`, ONE session): render each layer
-   (active/poly/contact/metal1..metal10) as a white-on-black high-res mask PNG →
-   `reports/layer_masks/`.
+```bash
+python3 scripts/render_die_shot.py <path/to/6_final.gds> \
+    -o reports/fig_die.png \
+    --sif /path/to/orfs.sif \
+    --die-um <W>x<H> \
+    --palette nv-dark \
+    --density-fill --seal-ring \
+    --labels labels.json
+```
 
-3. **Composite** (python/PIL): screen-blend the masks with a per-layer color+alpha+gain palette,
-   then photo optics (orientation iridescence, directional specular, film grain, crushed blacks,
-   bloom) → `fig_die.png`. The palette is a plain hex list — a recolor is a 1-line edit + 3-min
-   re-run, no KLayout.
+To recolor or tweak labels in ~3 seconds without re-running KLayout, pass `--reuse-masks`
+(`--palette nv-dark | gold | blueprint`).
 
-4. **Labels** (python/PIL): edge-clamped halo labels for the blocks → `fig_die_labeled.png`.
-   Optional zoom-hero crops of individual blocks.
+Under the hood, `scripts/render_die_shot.py` executes four steps:
+
+1. **Texture + photoreal prep** (headless KLayout):
+   - copies `6_final.gds` into a temporary render layout,
+   - **strips all TEXT records** (instance-name strings render as noise),
+   - auto-detects empty `fakeram*` / `sram*` black-box cells and draws a **representative**
+     woven subarray + decoder + sense-amp + IO texture scaled to each cell's bounding box,
+   - optionally adds channel density-fill tiles (respecting macro instance keep-outs) and a
+     perimeter seal ring,
+   - **auto-detects ORFS `def2stream`'s 10× internal coordinate scale** when `--die-um` is given
+     (Hard Rule 7).
+
+2. **Layer masks** (KLayout `-z -nc`, ONE session): renders each layer
+   (`active`, `poly`, `contact`, `via1`, `m1`..`m10`) as a white-on-black high-res PNG mask in
+   `reports/layer_masks/` + `render_meta.json`.
+
+3. **Optical composite** (NumPy + Pillow): screen-blends the masks with per-layer color, alpha,
+   and gain, then applies orientation-dependent diffraction iridescence, directional metallic
+   specular, micro film grain, crushed blacks, and highlight bloom → `fig_die.png`.
+
+4. **Labels + caption** (Pillow): draws edge-clamped halo labels (`--labels labels.json`) →
+   `fig_die_labeled.png` and emits `fig_die.png.caption.txt` with the mandatory honesty
+   disclosure.
 
 ## The mandatory disclosure caption
 Every published figure carries (adapt to your design):

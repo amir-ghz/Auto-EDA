@@ -64,11 +64,19 @@ GUI throws `GUI-0077 QStandardPaths`. Bake it into every wrapper.
 
 Keep a host copy of ORFS (`orfs_flow_patched/`) with exactly **one** change:
 `scripts/global_route.tcl` wraps the recover-power incremental-route block in
-`if {$::env(RECOVER_POWER) != 0}`. This dodges a GRT trap that fires on `-allow_congestion`
-runs (the incremental route after power recovery can crash on a congested-but-legal route).
-All chip P&R then runs with `FLOW_HOME=orfs_flow_patched` and `RECOVER_POWER=0`. The one-line
-diff is checked in as a `.patch`; regenerate it against a new ORFS version if you bump the
-container. See [`templates/flow/`](../templates/flow/).
+`if { ![info exists ::env(RECOVER_POWER)] || $::env(RECOVER_POWER) != 0 }`. This dodges a GRT
+trap that fires on `-allow_congestion` runs (the incremental route after power recovery can crash
+on a congested-but-legal route). All chip P&R then runs with `FLOW_HOME=orfs_flow_patched` and
+`RECOVER_POWER=0`.
+
+The diff is checked in at [`templates/flow/orfs_recover_power.patch`](../templates/flow/orfs_recover_power.patch),
+and [`scripts/bootstrap_toolchain.sh`](../scripts/bootstrap_toolchain.sh) extracts and patches
+the flow in one command:
+
+```bash
+bash scripts/bootstrap_toolchain.sh --check --sif /path/to/orfs.sif
+bash scripts/bootstrap_toolchain.sh --setup ./orfs_flow_patched --sif /path/to/orfs.sif
+```
 
 ## PDK / node choice
 

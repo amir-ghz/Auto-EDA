@@ -6,32 +6,39 @@ re-render in minutes without re-routing. It is also *honest*: everything structu
 geometry; only black-box macro interiors and cosmetic fill are representative, and the caption
 says so.
 
-## The pipeline (four scripted steps, ~25–35 min; ~3 min if masks cached)
+## The pipeline (`scripts/render_die_shot.py`)
+
+All four stages ship in [`scripts/render_die_shot.py`](../scripts/render_die_shot.py) (~3 min
+cold on a full chip, ~3 sec to recolor or relabel with `--reuse-masks`):
+
+```bash
+python3 scripts/render_die_shot.py 6_final.gds -o reports/fig_die.png \
+    --sif /path/to/orfs.sif --die-um <W>x<H> \
+    --palette nv-dark --density-fill --seal-ring --labels labels.json
+```
 
 ```
 6_final.gds
-  │  (1) gds_texture_fix + gds_photoreal  (KLayout -zz -b)
-  │      • copy 6_final.gds → 6_final_render.gds
+  │  (1) GDS prep (headless KLayout)
+  │      • copy 6_final.gds → temporary render layout (signoff GDS untouched)
   │      • strip all TEXT records (instance-name strings that clutter a render)
-  │      • draw a representative SRAM bitcell-array pattern inside the empty
-  │        fakeram black-box cells (they carry no bitcell GDS — standard for macros)
-  │      • add fine-pitch woven SRAM texture, density-fill tiles across channels
-  │        (with macro keep-outs), and a seal ring   ⚠ all at 10× true µm (rule 7)
+  │      • draw a representative woven SRAM bitcell-array pattern inside empty
+  │        fakeram/sram black-box cells (auto-sized from bbox or NanGate45 LEF table)
+  │      • optional channel density-fill tiles (with instance keep-outs) + seal ring
+  │        ⚠ auto-detects ORFS def2stream's 10× internal scale (rule 7)
   ▼
-  │  (2) klayout_layer_masks  (KLayout -z -nc)
-  │      • render each layer (active/poly/contact/metal1..metal10) as a
-  │        white-on-black high-res mask PNG → reports/layer_masks/   (one session)
+  │  (2) Layer masks (KLayout -z -nc, single session)
+  │      • render each layer (active/poly/contact/via1/m1..m10) as a
+  │        white-on-black high-res mask PNG → reports/layer_masks/
   ▼
-  │  (3) composite_nv_dark  (python/PIL)
-  │      • screen-blend the masks with per-layer color + alpha + gain
+  │  (3) Optical composite (NumPy + Pillow)
+  │      • screen-blend masks with per-layer color + alpha + gain (`nv-dark`, `gold`, `blueprint`)
   │      • photo optics: orientation-based iridescence, directional specular,
   │        film grain, crushed blacks, bloom → fig_die.png
-  │      • palette is a plain hex list — a recolor is a 1-line edit + 3-min re-run
   ▼
-  │  (4) label_only  (python/PIL)
-  │      • edge-clamped halo labels for the blocks
-  ▼
-fig_die.png  +  fig_die_labeled.png   (+ optional zoom-hero crops of individual blocks)
+  │  (4) Edge-clamped halo labels + caption
+  │      • optional JSON block callouts → fig_die_labeled.png
+  │      • mandatory disclosure caption → fig_die.png.caption.txt
 ```
 
 ## The disclosure caption (mandatory)

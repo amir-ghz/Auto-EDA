@@ -1,0 +1,21 @@
+--- a/scripts/global_route.tcl
++++ b/scripts/global_route.tcl
+@@ -98,11 +98,13 @@
+   }
+ 
+ 
+-  log_cmd global_route -start_incremental
+-  recover_power_helper
+-  # Route the modified nets by rsz journal restore
+-  log_cmd global_route -end_incremental {*}$res_aware \
+-    -congestion_report_file $::env(REPORTS_DIR)/congestion_post_recover_power.rpt
++  if { ![info exists ::env(RECOVER_POWER)] || $::env(RECOVER_POWER) != 0 } {
++    log_cmd global_route -start_incremental
++    recover_power_helper
++    # Route the modified nets by rsz journal restore
++    log_cmd global_route -end_incremental {*}$res_aware \
++      -congestion_report_file $::env(REPORTS_DIR)/congestion_post_recover_power.rpt
++  }
+ 
+   if {
+     !$::env(SKIP_ANTENNA_REPAIR) &&
