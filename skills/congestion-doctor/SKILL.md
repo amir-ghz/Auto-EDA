@@ -11,11 +11,22 @@ description: >
 **Goal:** get a stuck route to 0 DRC without the two expensive anti-patterns that *feel* right
 and make it worse. This skill is almost entirely "do not do the intuitive thing."
 
-## First: is it a bug or a knob?
-- **Bug** (a specific error): match the symptom to the table below and apply the fix.
+## First: localize spatially, then decide bug vs knob
+Run [`scripts/drc_spatial_digest.py`](../../scripts/drc_spatial_digest.py) on the workdir (do
+not read raw multi-thousand-line coordinate lists in `5_route_drc.rpt` or `congestion.rpt`):
+```bash
+python3 scripts/drc_spatial_digest.py <orfs_work_dir> --heatmap-png reports/drc_heatmap.png
+```
+It cross-references every violation bbox against `2_2_floorplan_macro.tcl` + macro LEFs and
+groups them into `MACRO_INTERIOR` (OBS treaty leak), `MACRO_EDGE` (pin/halo choke),
+`DIE_BOUNDARY` (strap sliver), or `CHANNEL_TILE` (escape-channel saturation), plus an optional
+2D PNG hotspot overlay.
+
+- **Bug** (a specific error or localized `MACRO_INTERIOR` / `DIE_BOUNDARY` cluster): match the
+  symptom to the table below and apply the fix.
 - **Uncertain knob** (die size / density / channel width unclear): STOP diagnosing serially.
-  Fire a [`pnr-sweep`](../pnr-sweep/SKILL.md) bracket of variants in parallel and keep the
-  smallest 0-DRC. Racing configs beats hand-tuning one.
+  Fire a [`pnr-sweep`](../pnr-sweep/SKILL.md) bracket (`scripts/bracket_runner.py`) across
+  variants in parallel and keep the smallest 0-DRC. Racing configs beats hand-tuning one.
 
 ## The two anti-patterns (measured, do NOT do these)
 1. **Do NOT spread a regular macro array to relieve congestion.** A bigger macro pitch
