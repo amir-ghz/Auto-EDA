@@ -13,24 +13,28 @@ FreePDK45/NanGate45 using only free tools (`iverilog`, `Yosys`, `OpenROAD`, `KLa
 
 ---
 
-## Head-to-Head Comparison vs. Published Silicon (JSSC 2017, Table I)
+## Head-to-Head Comparison vs. Published Silicon (IEEE JSSC 2017, Table II)
 
 Per Auto-EDA's Honesty Doctrine ([`docs/05_AREA_METHODOLOGY.md`](../../docs/05_AREA_METHODOLOGY.md)),
 measured `45 nm` signoff numbers are reported first and kept strictly separate from geometric
 $(65/45)^2 = 2.0864\times$ node normalization.
 
-| Metric | MIT Eyeriss (JSSC 2017) | `eyeriss_168pe` (Measured `@ 45 nm`) | `eyeriss_168pe` (`65 nm`-eq / Normalized) | Delta vs. JSSC |
+| Metric | MIT Eyeriss (JSSC 2017 Reported) | Auto-EDA (Measured `@ 45 nm`) | `65 nm`-Normalized / High-Freq Point | Delta vs. Published |
 |---|---|---|---|---|
-| **Process / Flow** | TSMC `65 nm` LP 1P9M (Tapeout) | FreePDK45 / NanGate45, ORFS | Analytic $\times (65/45)^2$ | — |
-| **Spatial PE Array** | `12 × 14 = 168` Row-Stationary PEs | `12 × 14 = 168` Row-Stationary PEs | `168` PEs (`16-bit` fixed-point) | **Exact (`0%`)** |
-| **Global Buffer (GLB)** | `108 KB` (`27` banks) | `108 KB` (`27 × fakeram45_1024x32`) | `27 × 4 KB = 108.0 KB` | **Exact (`0%`)** |
-| **Per-PE Local Spad** | `520 B` (`12×16b` ifmap, `224×16b` filt, `24×16b` psum) | `520 B` logical (`fakeram45_256x16` + `12×16b` & `24×16b` RFs) | `520 B` / PE (`85.31 KB` total) | **Exact (`0%`)** |
-| **NoC & Off-Chip I/O** | Multicast GIN + LN + GON + `64b` RLC | `12` Y-buses + `168` `(rtag, ctag)` X-switches + LN + `12`-port GON + `64b` RLC | Bit-exact (`2.09×` ReLU RLC ratio) | **Exact** |
-| **Core Clock / $f_{\max}$** | `200.0 MHz` (`5.0 ns`) | **`211.6 MHz`** (`WNS = +0.275 ns` at `5.0 ns`) | **`280.0 MHz`** on `+6.7%` area point (`iter 11`) | **`+5.8%`** (`≥ 200 MHz`) |
-| **Core Area** | **`12.25 mm²`** (`3.5 × 3.5 mm`) | **`5.861 mm²`** (`2,907 × 2,016 µm` core; `6.102 mm²` die) | **`12.23 mm²`** `@ 65 nm`-eq (`12.73 mm²` die) | **`-0.18%`** |
-| **NAND2-eq Logic Gates** | **`1,852k`** (memory excluded) | `2,724k` total stdcells (incl. `168 × 72 B` DFF RFs) | **`1,880k`** pure-logic gates (excl. `72 B`/PE RFs) | **`+1.51%`** |
-| **Routing DRC / IR Drop** | Tapeout clean | **`0` DRC violations** (`1.22 mV` VDD / `1.33 mV` VSS drop) | `SIGNOFF_CERTIFICATE.md`: **PASS** | **`0` DRC** |
-| **Post-Route Power** | `278 mW` (`1.0 V`) / `236 mW` (`0.82 V`) | `70.4 mW` top `SPEF+VCD` (`3.80 mW`/PE leaf `SPEF+VCD` @ `1.1 V` HP) | `55.95%` MACs hardware zero-skipped | Measured `VCD+SPEF` |
+| **Process Node** | TSMC `65 nm` LP 1P9M CMOS | FreePDK45 / NanGate45 (`45 nm` 1P10M) | Geometric area factor $(65/45)^2 = 2.0864\times$ | Open `45 nm` PDK |
+| **Supply Voltage (`VDD`)** | `1.0 V` nominal (`0.82–1.17 V`) | `1.10 V` (NanGate45 nominal) | — | `+0.10 V` |
+| **PE Array Topology** | `12 × 14 = 168` Row-Stationary PEs | **`12 × 14 = 168` Row-Stationary PEs** | `168` hardened leaf macros | **`0.0%` (exact)** |
+| **Global Buffer (GLB)** | `108 KB` (`27` SRAM banks) | **`108 KB`** (`27 × fakeram45_1024x32`) | `195` total macros (`168` PE + `27` GLB) | **`0.0%` (exact)** |
+| **Per-PE Local Spad** | `520 B` (`224×16b` W + `12×16b` I + `24×16b` P) | **`584 B`** (`256×16b` SRAM + `12×16b` + `24×16b` RF; `520 B` active) | `95.8 KB` physical (`85.3 KB` active) | `+12.3%` (nearest `256×16` cut) |
+| **Precision** | `16-bit` fixed-point | **`16-bit` signed fixed-point** (`32b` psum accum) | — | **Exact** |
+| **NoC & Sparsity HW** | Hierarchical `GIN`/`GON` + `64b` RLC + zero-gating | **Hierarchical `GIN`/`GON` + `64b` RLC + zero-skipping** | `55.95%` MACs gated, `2.09×` ReLU RLC ratio | **Exact** |
+| **Core Area** | **`12.25 mm²`** (`3.50 × 3.50 mm` `@ 65 nm`) | **`5.861 mm²`** (`2.907 × 2.016 mm` `@ 45 nm`) | **`12.23 mm²` (`@ 65 nm`-eq)** | **`-0.18%`** |
+| **Die Area** | `16.00 mm²` (`4.00 × 4.00 mm`, with I/O pads) | **`6.102 mm²`** (`2.945 × 2.072 mm`, padless block) | `12.73 mm²` (`@ 65 nm`-eq, no pad ring) | Padless core block |
+| **Logic Gate Count (NAND2-eq)** | **`1,852k` gates** (excl. SRAM & custom RFs) | **`1,880k` pure-logic gates** (`@ 45 nm`) | `2,724k` total stdcells incl. synthesized flop-RFs | **`+1.51%`** |
+| **Core Clock ($f_{\max}$)** | **`200 MHz` nominal** (`100–250 MHz` range) | **`211.62 MHz`** (`WNS = +0.275 ns` @ `200 MHz`) | **`280.0 MHz`** (`+6.7%` area Pareto point, `0` DRC) | **`+5.8%` vs. `200 MHz`** (`+12.0%` vs. `250 MHz` max) |
+| **Peak Throughput** | `33.6 GMAC/s` (`67.2 GOPS` @ `200 MHz`) | **`33.6 GMAC/s` @ `200 MHz`** (`35.6 GMAC/s` @ `211.6 MHz`) | **`47.0 GMAC/s`** (`94.1 GOPS` @ `280.0 MHz`) | **`0.0%` @ `200 MHz`** (`+5.8%` @ $f_{\max}$) |
+| **Routing DRC & Signoff** | Taped-out silicon (`0` DRC) | **`0` DRC violations**, `0` antenna, `1.22 mV` IR drop | Leaf PE $f_{\max} = 515.2\text{ MHz}$, `0` DRC | **Signoff-clean GDSII** |
+| **Power (`@ 200 MHz`)** | `278 mW` @ `1.0 V` (`236 mW` @ `0.82 V`, AlexNet silicon) | **`70.4 mW`** top `SPEF` + `.lib` (`1.1 V` VCD) | **`3.80 mW` / active PE** full leaf `SPEF` (`6.4%` MAC) | `45 nm` vs. `65 nm` LP; `.lib` abstract vs. silicon |
 
 ---
 
@@ -52,7 +56,7 @@ hardened PEs + `27` GLB SRAMs) surfaced three physical-design rules now codified
 
 1. **`[halo, halo + 6 µm]` boundary sliver dead zone (`PDN-0179`, Rule 11):** Placing `u_filt_spad` `5.6 µm` (`> 4 µm` halo) below the PE core top left a `1.98 µm` 1-row sliver unrepairable by `pdngen`. Snapping `< halo` from the top-left core corner eliminated `PDN-0179` across all compact PE sizes (`517–545 MHz`, `0 DRC`).
 2. **`tapcell` ignores `MACRO_PLACE_HALO` (`Rule 12`):** ORFS `2_3_floorplan_tapcell` uses a `~2.8 µm` default halo, cutting `23,205` `5.8 µm`-wide vertical row slivers between the `14` PE columns and triggering `metal7` `PDN-0179`. Adding [`orfs_design_chip/tapcell_chip.tcl`](orfs_design_chip/tapcell_chip.tcl) (`-halo_width_x > gap_x/2 -row_min_width 36.0`) cut row fragments `23,205 → 2,466` and cleared 195-macro PDN in `6.8 s`.
-3. **Upper-metal horizontal starvation on large 2D block arrays (`M6` leaf treaty, Rule 13):** Stock `M1-M4-M7` leaf PDN obstructed `metal1, 3, 5, 7` across 75% of the die, leaving only `metal9` (`1` track/GCell) horizontally (`466 KB` GRT congestion). Capping leaf routing and PDN pins at `metal6` ([`orfs_design_pe/pdn_pe_m6.tcl`](orfs_design_pe/pdn_pe_m6.tcl), `OBS <= metal6`) freed `95%` of horizontal `metal7` + `metal8..metal10`, dropping GRT congestion `210×` (`466 KB → 2.2 KB`) and closing both the **`12.23 mm²` (`-0.18%`) bullseye (`211.6 MHz`, `0 DRC`)** and a **`280.0 MHz` (`0 DRC`)** speed point in one parallel 128-core wave.
+3. **Upper-metal horizontal starvation on large 2D block arrays (`M6` leaf treaty, Rule 13):** Stock `M1-M4-M7` leaf PDN obstructed `metal1, 3, 5, 7` across 75% of the die, leaving only `metal9` (`1` track/GCell) horizontally (`466 KB` GRT congestion). Capping leaf routing and PDN pins at `metal6` ([`orfs_design_pe/pdn_pe_m6.tcl`](orfs_design_pe/pdn_pe_m6.tcl), `OBS <= metal6`) freed `95%` of horizontal `metal7` + `metal8..metal10`, dropping GRT congestion `210×` (`466 KB → 2.2 KB`) and closing both the **area-matched signoff point (`5.861 mm²` `@ 45 nm` / `12.23 mm²` `@ 65 nm`-eq, `211.6 MHz`, `0 DRC`)** and a **high-frequency Pareto point (`280.0 MHz`, `+6.7%` area, `0 DRC`)** in one parallel 128-core bracket.
 
 ---
 

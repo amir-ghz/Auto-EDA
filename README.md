@@ -1,5 +1,23 @@
 # Auto-EDA
 
+<p>
+  <a href="https://github.com/amir-ghz/Auto-EDA/actions/workflows/ci.yml"><img src="https://github.com/amir-ghz/Auto-EDA/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://amir-ghz.github.io/Auto-EDA/"><img src="https://img.shields.io/badge/docs-technical_manual-1f2937?style=flat&logo=readthedocs&logoColor=e5b842" alt="Documentation"></a>
+  <a href="https://amir-ghz.github.io/Auto-EDA/viewer/"><img src="https://img.shields.io/badge/GDSII_viewer-14--layer_interactive-0f172a?style=flat&color=b48a28" alt="Interactive 14-Layer Die Explorer"></a>
+  <a href="examples/eyeriss_168pe/"><img src="https://img.shields.io/badge/Eyeriss_168--PE-0_DRC_%C2%B7_--0.18%25_area-1b4332" alt="195-Macro Eyeriss 0 DRC"></a>
+  <a href="docs/01_TOOLCHAIN.md"><img src="https://img.shields.io/badge/PDKs-FreePDK45_%C2%B7_ASAP7_%C2%B7_Sky130_%C2%B7_GF180_%C2%B7_IHP-334155" alt="Open PDKs"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Attribution-475569" alt="Auto-EDA Attribution License"></a>
+</p>
+
+<p>
+  <a href="https://amir-ghz.github.io/Auto-EDA/"><b>Documentation</b></a> ·
+  <a href="https://amir-ghz.github.io/Auto-EDA/viewer/"><b>Live 14-Layer GDSII Die Explorer</b></a> ·
+  <a href="docs/07_WORKED_EXAMPLE.md"><b>End-to-End Walkthrough</b></a> ·
+  <a href="examples/eyeriss_168pe/"><b>MIT Eyeriss Replication</b></a> ·
+  <a href="examples/tiny_systolic_npu/"><b>2.5-Min Starter NPU</b></a> ·
+  <a href="docs/03_HARD_RULES.md"><b>13 Hard Rules</b></a>
+</p>
+
 **An agentic, fully-open-source workflow for taking any synthesizable RTL design from source
 to a DRC-clean GDS layout — driven by an AI coding agent that plans, runs the tools, reads the
 logs, fixes its own congestion, and produces publication-grade die figures.**
@@ -40,10 +58,31 @@ their RTL and get a real, defensible, DRC-clean layout — and spend their own t
 design instead of the closure.
 
 <p align="center">
-  <img src="docs/assets/eyeriss_168pe_die_labeled.png" width="720" alt="eyeriss_top 168-PE routed 45nm GDS die plot">
+  <img src="docs/assets/eyeriss_168pe_die_labeled.png" width="760" alt="eyeriss_top 168-PE routed 45nm GDS die plot">
 </p>
 
-> **Flagship replication ([`examples/eyeriss_168pe/`](examples/eyeriss_168pe/) — MIT Eyeriss, IEEE JSSC 2017):** `2,945 × 2,072 µm` (`5.861 mm²` core at `45 nm` / **`12.23 mm²` at `65 nm`-eq vs. `12.25 mm²` published `-0.18%`**), **`195` macros** (`12 × 14 = 168` hardened Row-Stationary `eyeriss_pe` blocks + `27 × 4 KB = 108 KB` Global Buffer SRAMs), **`1,880k` pure-logic NAND2 gates** (`+1.51%` vs. `1,852k` published), `64-bit` RLC codec, zero-skipping `16-bit` MACs, **0 DRC violations**, `fmax = 211.6 MHz` (`200 MHz` target closed; `280 MHz` on `+6.7%` Pareto point). Also ships a fast ~2.5-minute starter NPU ([`examples/tiny_systolic_npu/`](examples/tiny_systolic_npu/), `540 × 720 µm`, `12` macros, `928 MHz`, `0 DRC`). *Disclosure: composited from the routed `6_final.gds` masks via [`scripts/render_die_shot.py`](scripts/render_die_shot.py); standard-cell placement, block internals, routing, clock tree, PDN, and macro outlines are real routed geometry; SRAM bank interiors, channel density fill, and seal ring are representative.*
+> **Disclosure ([`examples/eyeriss_168pe/`](examples/eyeriss_168pe/)):** Composited directly from the routed `6_final.gds` (`2,945 × 2,072 µm`) via [`scripts/render_die_shot.py`](scripts/render_die_shot.py) — or inspect individual metal masks live in the [**14-Layer Browser GDSII Explorer**](https://amir-ghz.github.io/Auto-EDA/viewer/). Standard-cell placement, `168` hardened `eyeriss_pe` block internals, signal routing, clock tree, PDN, and `195` macro outlines are real routed geometry; black-box `fakeram45` SRAM interiors, channel density fill, and the perimeter seal ring use representative textures.
+
+### Benchmark Replication: MIT Eyeriss (IEEE JSSC 2017, Table II)
+
+To verify that Auto-EDA closes literature-scale spatial accelerators — not only toy blocks — [`examples/eyeriss_168pe/`](examples/eyeriss_168pe/) takes a clean-room RTL implementation of **MIT Eyeriss** (*Chen, Krishna, Emer, Sze — IEEE JSSC, Jan. 2017*) end-to-end to a **195-macro, 0-DRC GDSII layout** on FreePDK45/NanGate45. Measured `45 nm` numbers are reported separately from geometric $(65/45)^2 = 2.0864\times$ `65 nm` normalization per [`docs/05_AREA_METHODOLOGY.md`](docs/05_AREA_METHODOLOGY.md):
+
+| Metric | MIT Eyeriss (JSSC 2017 Reported) | Auto-EDA (Measured `@ 45 nm`) | `65 nm`-Normalized / High-Freq Point | Delta vs. Published |
+|---|---|---|---|---|
+| **Process Node** | TSMC `65 nm` LP 1P9M CMOS | FreePDK45 / NanGate45 (`45 nm` 1P10M) | Geometric area factor $(65/45)^2 = 2.0864\times$ | Open `45 nm` PDK |
+| **PE Array Topology** | `12 × 14 = 168` Row-Stationary PEs | **`12 × 14 = 168` Row-Stationary PEs** | `168` hardened leaf macros | **`0.0%` (exact)** |
+| **Global Buffer (GLB)** | `108 KB` (`27` SRAM banks) | **`108 KB`** (`27 × fakeram45_1024x32`) | `195` total macros (`168` PE + `27` GLB) | **`0.0%` (exact)** |
+| **Per-PE Local Spad** | `520 B` (`224×16b` W + `12×16b` I + `24×16b` P) | **`584 B`** (`256×16b` SRAM + `12×16b` + `24×16b` RF; `520 B` active) | `95.8 KB` physical (`85.3 KB` active) | `+12.3%` (nearest `256×16` cut) |
+| **NoC & Sparsity HW** | Hierarchical `GIN`/`GON` + `64b` RLC + zero-gating | **Hierarchical `GIN`/`GON` + `64b` RLC + zero-skipping** | `55.95%` MACs gated, `2.09×` ReLU RLC ratio | **Exact** |
+| **Core Area** | **`12.25 mm²`** (`3.50 × 3.50 mm` `@ 65 nm`) | **`5.861 mm²`** (`2.907 × 2.016 mm` `@ 45 nm`) | **`12.23 mm²` (`@ 65 nm`-eq)** | **`-0.18%`** |
+| **Die Area** | `16.00 mm²` (`4.00 × 4.00 mm`, with I/O pads) | **`6.102 mm²`** (`2.945 × 2.072 mm`, padless block) | `12.73 mm²` (`@ 65 nm`-eq, no pad ring) | Padless core block |
+| **Logic Gate Count (NAND2-eq)** | **`1,852k` gates** (excl. SRAM & custom RFs) | **`1,880k` pure-logic gates** (`@ 45 nm`) | `2,724k` total stdcells incl. synthesized flop-RFs | **`+1.51%`** |
+| **Core Clock ($f_{\max}$)** | **`200 MHz` nominal** (`100–250 MHz` range) | **`211.62 MHz`** (`WNS = +0.275 ns` @ `200 MHz`) | **`280.0 MHz`** (`+6.7%` area Pareto point, `0` DRC) | **`+5.8%` vs. `200 MHz`** (`+12.0%` vs. `250 MHz` max) |
+| **Peak Throughput** | `33.6 GMAC/s` (`67.2 GOPS` @ `200 MHz`) | **`33.6 GMAC/s` @ `200 MHz`** (`35.6 GMAC/s` @ `211.6 MHz`) | **`47.0 GMAC/s`** (`94.1 GOPS` @ `280.0 MHz`) | **`0.0%` @ `200 MHz`** (`+5.8%` @ $f_{\max}$) |
+| **Routing DRC & Signoff** | Taped-out silicon (`0` DRC) | **`0` DRC violations**, `0` antenna, `1.22 mV` IR drop | Leaf PE $f_{\max} = 515.2\text{ MHz}$, `0` DRC | **Signoff-clean GDSII** |
+| **Power (`@ 200 MHz`)** | `278 mW` @ `1.0 V` (`236 mW` @ `0.82 V`, AlexNet silicon) | **`70.4 mW`** top `SPEF` + `.lib` (`1.1 V` VCD) | **`3.80 mW` / active PE** full leaf `SPEF` (`6.4%` MAC) | `45 nm` vs. `65 nm` LP; `.lib` abstract vs. silicon |
+
+For a fast ~2.5-minute end-to-end check on a laptop or workstation, start with [`examples/tiny_systolic_npu/`](examples/tiny_systolic_npu/) (`540 × 720 µm`, `12` macros, `928 MHz`, `0 DRC`). For the complete operator walkthrough showing how human prompts, agent gates, and autonomous recovery work step-by-step, read [`docs/07_WORKED_EXAMPLE.md`](docs/07_WORKED_EXAMPLE.md).
 
 ## What you get
 
