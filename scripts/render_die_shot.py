@@ -527,6 +527,7 @@ def draw_labels(in_png: str, out_png: str, labels_spec: List[Dict[str, Any]], di
     f_sub = ImageFont.truetype(font_reg, max(12, int(W * 0.014))) if os.path.isfile(font_reg) else ImageFont.load_default()
 
     for item in labels_spec:
+        cx, cy = 0.5 * W, 0.5 * H
         if "box_um" in item:
             x0, y0, x1, y1 = item["box_um"]
             px0, py1 = int(x0 * sx), int(H - y0 * sy)
@@ -535,10 +536,10 @@ def draw_labels(in_png: str, out_png: str, labels_spec: List[Dict[str, Any]], di
             dr.rectangle([px0, py0, px1, py1], outline=col, width=max(2, int(W * 0.0018)))
             cx = 0.5 * (px0 + px1)
             cy = 0.5 * (py0 + py1) - int(W * 0.016)
-        elif "pos_frac" in item:
+        if "pos_frac" in item:
             cx = float(item["pos_frac"][0]) * W
             cy = float(item["pos_frac"][1]) * H
-        else:
+        elif "pos_um" in item:
             cx = float(item["pos_um"][0]) * sx
             cy = H - float(item["pos_um"][1]) * sy
 

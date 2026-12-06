@@ -69,12 +69,38 @@ strap pitch, like 900) instead of arbitrary numbers.
 ORFS caches per stage per workdir. Re-cleaning everything to "be safe" re-hardens unchanged
 blocks for hours. Clean only what changed (rule detail in [`02_FLOW.md`](02_FLOW.md#the-cache-rule)).
 
+### 11. Never place a macro in the `[halo, halo + 6 µm]` boundary dead zone
+Placing a macro just outside `MACRO_PLACE_HALO` from a core edge leaves a 1–3 row standard-cell
+sliver (`~1.5–5 µm`) that `tapcell` keeps alive, but is too narrow for `pdngen` to drop a legal
+`VDD` + `VSS` repair strap pair (`PDN-0178` / `PDN-0179`, regardless of die pitch). Place
+edge-adjacent macros either **flush inside the halo** (`offset < halo`, cutting zero rows) or
+**`>= 12 µm` clear** (`>= 8` rows).
+
+### 12. `tapcell` ignores `MACRO_PLACE_HALO` — set `TAPCELL_TCL` on dense 2D macro arrays
+`MACRO_PLACE_HALO` in `config.mk` only feeds `rtl_macro_placer`. Stage `2_3_floorplan_tapcell`
+calls `tapcell` with a `~2.8 µm` default halo, slicing `8–12 µm` inter-column routing gaps into
+tens of thousands of `5–6 µm` row fragments (`23,205` fragments on the `12×14` Eyeriss array).
+Between blocks with `metal6/7` `OBS`, those narrow vertical channels trigger `PDN-0179` on the
+upper strap layer. Override `TAPCELL_TCL` with `-halo_width_x` set strictly above `gap_x / 2`
+and `-row_min_width 36.0` (`>= 2×` vertical strap pitch) so only full-width corridors keep rows.
+
+### 13. Cap leaf PDN at `metal6` (`OBS <= metal6`) when hardened blocks tile `> 50%` of the die
+On 10-metal stacks with alternating directions (NanGate45: odd horizontal, even vertical), the
+stock `M1-M4-M7` leaf PDN emits power pins on `metal7`, causing `write_abstract_lef
+-bloat_occupied_layers` to obstruct `metal1, 3, 5, 7` — four of the five horizontal layers in
+the stack — leaving only `metal9` (`1.6 µm` pitch, `1` track per `2.85 µm` GCell) horizontally
+over the array. Capping leaf routing and leaf PDN pins at `metal6` (`M1-M4-M5-M6` leaf grid,
+verified with `verify_obs_treaty.py <lef> <cell> 6`) keeps `95%` of horizontal `metal7` plus
+`metal8–10` open over every block (`466 KB -> 2.2 KB` global-route congestion on `195`-macro
+Eyeriss).
+
 ## Symptom → root cause → fix
 
 | symptom (log message) | root cause | fix |
 |---|---|---|
 | `PDN-0006 blocked by obstructions on metal8/9` | block abstract obstructs a top metal | layer treaty (rule 1); verify OBS before consuming |
-| `PDN-0179 unable to repair channels` | die-edge sliver vs strap pitch | pitch-friendly DIE/CORE dims (rule 9) |
+| `PDN-0179 unable to repair channels` | die-edge pitch mismatch, `[halo, halo+6µm]` macro-edge sliver, or `tapcell` `2.8 µm` default halo cutting inter-column slivers | pitch-friendly dims (rule 9); snap macro `< halo` or `>= 12 µm` from core edge (rule 11); set `TAPCELL_TCL` `-halo_width_x > gap_x/2 -row_min_width 36` (rule 12) |
+| horizontal GRT congestion (`capacity:1 usage:2`) over a large 2D block array | `M7` leaf PDN blocks 4 of 5 horizontal metals (`m1,3,5,7`), leaving only `metal9` | cap leaf routing + leaf PDN at `metal6` (`OBS <= metal6`, rule 13) so horizontal `metal7` stays open |
 | `MPL-0020 couldn't find macro` | unescaped odb instance name | escape brackets (rule 6); use the generator |
 | `MPL-0006 macro does not fit` | default halo too big for a tight block | `MACRO_PLACE_HALO = 2 2` |
 | `RSZ-0060 max buffer count` at CTS | hold storm on a shallow pipeline | `HOLD_SLACK_MARGIN = -0.15` (→ −0.3) |
