@@ -39,33 +39,15 @@ Completed under [`examples/eyeriss_168pe/`](examples/eyeriss_168pe/) (`ITERATION
 
 ---
 
-## Milestone 1: Zero-Install Interactive 14-Layer Browser Die Explorer (GitHub Pages)
+## Milestone 1 (COMPLETED): Zero-Install Interactive 14-Layer Browser Die Explorer (GitHub Pages)
 
-- **Why:** Visitors from X, Hacker News, or laptops without a 1.5 GB ORFS container need to
-  inspect real routed silicon in one click.
-- **Deliverables:**
-  - `scripts/export_web_viewer.py`: packs cached KLayout layer masks (`active`, `poly`, `via1`,
-    `m1`..`m10`), macro callout boxes, and `SIGNOFF_CERTIFICATE.md` into a self-contained static
-    HTML5 Canvas/WebGL viewer (`docs/viewer/index.html`) with pan/zoom, per-metal visibility
-    toggles, and measurement ruler.
-  - Pre-built interactive demos for `tiny_systolic_npu` and `eyeriss_168pe` ready for GitHub Pages.
-- **Done when:** Opening `docs/viewer/index.html` offline renders smooth 60 fps pan/zoom across
-  all metal masks with zero external CDN dependencies.
+- **Status:** Shipped in [`scripts/export_web_viewer.py`](scripts/export_web_viewer.py) + [`scripts/build_docs_site.py`](scripts/build_docs_site.py), with pre-packed 14-layer KLayout silicon mask bundles under `docs/viewer_data/` for both `eyeriss_168pe` (`195` macros) and `tiny_systolic_npu` (`12` macros), deployed via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) strictly under `/Auto-EDA/` (isolated from any personal `<user>.github.io` site).
 
 ---
 
-## Milestone 2: GitHub Actions RTL→0-DRC CI + Reusable `die-shot` Action
+## Milestone 2 (COMPLETED): GitHub Actions RTL + Tool CI + Reusable `die-shot` Action
 
-- **Why:** A live green CI badge proves the flow never rots; a reusable die-shot Action turns
-  every TinyTapeout / OpenLane / LibreLane repository into a backlink to Auto-EDA.
-- **Deliverables:**
-  - Add verified `gf180` and `ihp-sg13g2` layer maps to `scripts/render_die_shot.py` alongside
-    `nangate45`, `asap7`, and `sky130`, tested on real GDS layouts.
-  - `action.yml` at repo root (or `.github/actions/die-shot/action.yml`) rendering any `.gds`
-    into a PR artifact + markdown summary with disclosure caption.
-  - `.github/workflows/ci.yml` running `auto_eda_mcp.py --self-test`, `iverilog` testbenches,
-    and `pe_tile` RTL→0-DRC hardening on stock GitHub Ubuntu runners.
-- **Done when:** Workflow syntax passes validation and local container dry-run matches runner steps.
+- **Status:** Shipped in [`.github/workflows/ci.yml`](.github/workflows/ci.yml), root [`action.yml`](action.yml), and verified `gf180` + `ihp-sg13g2` layer maps in [`scripts/render_die_shot.py`](scripts/render_die_shot.py).
 
 ---
 

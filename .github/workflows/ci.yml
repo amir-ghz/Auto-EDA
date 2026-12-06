@@ -29,9 +29,10 @@ jobs:
       - name: Verify stdio MCP server & SRAM planner self-test
         run: python3 scripts/auto_eda_mcp.py --self-test
 
-      - name: Verify multi-PDK die-shot CLI & GDSII stub generator
+      - name: Verify multi-PDK die-shot CLI, docs builder & GDSII stub generator
         run: |
           python3 scripts/render_die_shot.py --help | grep -q "ihp-sg13g2"
+          python3 scripts/build_docs_site.py --out /tmp/auto_eda_site_ci --verify
           python3 scripts/plan_srams.py \
             --store glb:1024x32:banks=27 \
             --emit-gds-dir /tmp/auto_eda_gds_test >/dev/null

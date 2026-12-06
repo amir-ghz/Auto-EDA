@@ -40,7 +40,8 @@ __pycache__/
 .vscode/
 .idea/
 
-# local scratch
+# local scratch & generated static documentation site
+site/
 tmp/
 scratch/
 /tmp/

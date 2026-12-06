@@ -525,12 +525,14 @@ Auto-EDA/
 ├── LICENSE                        Auto-EDA Attribution License (credit + copyright required)
 ├── CITATION.cff                   how to cite Auto-EDA
 ├── CONTRIBUTING.md
+├── action.yml                     reusable GitHub Action for GDSII die-shot rendering
+├── .github/workflows/             CI regression suite (ci.yml) + Project Pages deploy (pages.yml)
 ├── .claude-plugin/plugin.json     installable Claude Code plugin manifest
-├── docs/                          philosophy, toolchain, flow, hard rules, parallelism, area, figures
+├── docs/                          philosophy, toolchain, flow, 13 hard rules, parallelism, area, figures, worked guide
 ├── skills/                        11 reusable procedures (SKILL.md each)
 ├── agents/                        7 specialist role definitions spawned by eda-orchestrator
-├── templates/                     parameterized config.mk / sdc / run_*.sh / orfs_recover_power.patch
-├── scripts/                       15 deterministic CLI tools + zero-dependency stdio MCP server
+├── templates/                     parameterized config.mk / sdc / M6 leaf PDN / tapcell / run_*.sh / patch
+├── scripts/                       17 deterministic CLI tools (incl. WebGL viewer & docs builder) + stdio MCP server
 └── examples/
     ├── example_floorplan.json     generic 3-band floorplan spec
     ├── example_bracket.json       ASHA early-stopping bracket spec for bracket_runner.py

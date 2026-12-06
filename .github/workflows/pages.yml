@@ -1,0 +1,41 @@
+name: Docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "auto-eda-pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    name: Build & Publish Technical Manual (/Auto-EDA/)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Pillow for viewer asset verification
+        run: python3 -m pip install --quiet Pillow
+
+      - name: Build & verify static documentation site (relative URLs, no CNAME)
+        run: python3 scripts/build_docs_site.py --out site --verify
+
+      - name: Publish site/ to orphan gh-pages branch (auto-serves at /Auto-EDA/)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          test -f site/.nojekyll
+          test ! -f site/CNAME
+          cd site
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "docs(pages): deploy Auto-EDA technical manual (${GITHUB_SHA::7})"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages:gh-pages
