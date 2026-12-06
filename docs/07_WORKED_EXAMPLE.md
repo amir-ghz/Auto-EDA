@@ -30,9 +30,9 @@ In ~2.5 minutes on a desktop or workstation, `build_all.sh` walks all five gates
    top against an integer golden check and writes `tiny_systolic_npu.vcd`.
 2. **Leaf hardening (`block-harden` + Gate G1):** ORFS hardens `pe_tile` (`115 × 115 µm`, `0 DRC`)
    into `pe_tile.lef` + `pe_tile_typ.lib` + `6_final.gds`; `verify_obs_treaty.py` confirms
-   `OBS <= metal4`.
+   `OBS <= metal7` (safe here because the `4` sparse `pe_tile` macros cover `< 30%` of the die).
 3. **Top-level assembly (`chip-assemble` + Gate G2):** `gen_macro_placement.py` places `4` `pe_tile`
-   blocks + `8` `fakeram45_64x32` SRAM macros inside `540 × 720 µm` and asserts die fit before
+   blocks + `8` `fakeram45_256x32` SRAM macros inside `540 × 720 µm` and asserts die fit before
    floorplanning starts.
 4. **Routing & signoff (`area-audit` + Gate G3–G4):** TritonRoute closes to **`0` DRC** at
    **`928.5 MHz`**; `verify_signoff.py` verifies timestamps, `.sdc` integrity, macro preservation,
