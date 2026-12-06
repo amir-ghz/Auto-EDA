@@ -38,6 +38,7 @@ MANUAL_PAGES: List[Tuple[str, str, str, str]] = [
     ("05", "docs/05_AREA_METHODOLOGY.md", "manual/05-area-methodology.html", "Area & Honesty Doctrine"),
     ("06", "docs/06_FIGURES.md",          "manual/06-figures.html",          "GDSII Die-Figure Pipeline"),
     ("07", "docs/07_WORKED_EXAMPLE.md",   "manual/07-worked-example.html",   "End-to-End Walkthrough"),
+    ("08", "docs/08_RELATED_WORK.md",     "manual/08-related-work.html",     "Related Work & References"),
 ]
 
 SKILL_ORDER = [
@@ -899,6 +900,7 @@ def render_shell(
       <a href="{html.escape(rel('manual/00-philosophy.html'))}">Manual</a>
       <a href="{html.escape(rel('manual/07-worked-example.html'))}">Walkthrough</a>
       <a href="{html.escape(rel('benchmarks/eyeriss-168pe.html'))}">Eyeriss 168-PE</a>
+      <a href="{html.escape(rel('manual/08-related-work.html'))}">References</a>
       <a href="{html.escape(rel('reference/skills.html'))}">Skills &amp; MCP</a>
       <a class="viewer-pill" href="{html.escape(rel('viewer/index.html'))}">Live 14-Layer GDSII</a>
     </nav>
@@ -996,9 +998,9 @@ def build_landing_page(eyeriss_table_html: str) -> Tuple[str, List[Tuple[int, st
   </p>
   <div class="hero-actions">
     <a class="cta primary" href="viewer/index.html">Explore 14-Layer GDSII in Browser &rarr;</a>
-    <a class="cta secondary" href="manual/07-worked-example.html">Read End-to-End Walkthrough</a>
-    <a class="cta secondary" href="manual/03-hard-rules.html">13 Hard Rules &amp; Fix Map</a>
-    <a class="cta secondary" href="{GITHUB_REPO}" target="_blank" rel="noopener">View on GitHub &nearr;</a>
+    <a class="cta secondary" href="manual/07-worked-example.html">End-to-End Walkthrough</a>
+    <a class="cta secondary" href="https://codespaces.new/amir-ghz/Auto-EDA?quickstart=1" target="_blank" rel="noopener">1-Click Codespaces &nearr;</a>
+    <a class="cta secondary" href="manual/08-related-work.html">Related Work &amp; Citations</a>
   </div>
 </div>
 
@@ -1075,6 +1077,15 @@ def build_landing_page(eyeriss_table_html: str) -> Tuple[str, List[Tuple[int, st
   Full RTL, configs, and convergence logs live in <a href="benchmarks/eyeriss-168pe.html">MIT Eyeriss Replication</a>.
 </p>
 {eyeriss_table_html}
+<blockquote class="doc-quote">
+  <strong>Reference baseline:</strong> Y.-H. Chen, T. Krishna, J. S. Emer, and V. Sze,
+  <em>&ldquo;Eyeriss: An Energy-Efficient Reconfigurable Accelerator for Deep Convolutional Neural Networks,&rdquo;</em>
+  <strong>IEEE Journal of Solid-State Circuits (JSSC)</strong>, vol. 52, no. 1, pp. 127&ndash;138, Jan. 2017
+  (<a href="https://doi.org/10.1109/JSSC.2016.2616357" target="_blank" rel="noopener">DOI: 10.1109/JSSC.2016.2616357</a>);
+  Row-Stationary architecture introduced in <strong>ACM/IEEE ISCA 2016</strong>, pp. 367&ndash;379
+  (<a href="https://doi.org/10.1145/3007787.3001177" target="_blank" rel="noopener">DOI: 10.1145/3007787.3001177</a>).
+  See <a href="manual/08-related-work.html">Chapter 08 &mdash; Related Work &amp; References</a> for full toolchain and agentic-EDA citations.
+</blockquote>
 
 <h2 id="five-stage-pipeline">The 5-Stage Hierarchical Pipeline &amp; Gates<a class="hdr-anchor" href="#five-stage-pipeline">#</a></h2>
 <p>
@@ -1267,7 +1278,7 @@ def build_site(out_dir: str) -> None:
             "Verified Benchmark · IEEE JSSC 2017",
             ey_html,
             ey_toc,
-            (("manual/07-worked-example.html", "07 — End-to-End Walkthrough"), ("benchmarks/tiny-systolic-npu.html", "Starter Systolic NPU")),
+            (("manual/08-related-work.html", "08 — Related Work & References"), ("benchmarks/tiny-systolic-npu.html", "Starter Systolic NPU")),
         ),
     )
     add_search_entries(search_idx, "Benchmark", "benchmarks/eyeriss-168pe.html", "MIT Eyeriss 168-PE Replication", ey_combined)

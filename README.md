@@ -4,6 +4,7 @@
   <a href="https://github.com/amir-ghz/Auto-EDA/actions/workflows/ci.yml"><img src="https://github.com/amir-ghz/Auto-EDA/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://amir-ghz.github.io/Auto-EDA/"><img src="https://img.shields.io/badge/docs-technical_manual-1f2937?style=flat&logo=readthedocs&logoColor=e5b842" alt="Documentation"></a>
   <a href="https://amir-ghz.github.io/Auto-EDA/viewer/"><img src="https://img.shields.io/badge/GDSII_viewer-14--layer_interactive-0f172a?style=flat&color=b48a28" alt="Interactive 14-Layer Die Explorer"></a>
+  <a href="https://codespaces.new/amir-ghz/Auto-EDA?quickstart=1"><img src="https://img.shields.io/badge/Codespaces-1--click_sandbox-181717?style=flat&logo=github" alt="Open in GitHub Codespaces"></a>
   <a href="examples/eyeriss_168pe/"><img src="https://img.shields.io/badge/Eyeriss_168--PE-0_DRC_%C2%B7_--0.18%25_area-1b4332" alt="195-Macro Eyeriss 0 DRC"></a>
   <a href="docs/01_TOOLCHAIN.md"><img src="https://img.shields.io/badge/PDKs-FreePDK45_%C2%B7_ASAP7_%C2%B7_Sky130_%C2%B7_GF180_%C2%B7_IHP-334155" alt="Open PDKs"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Attribution-475569" alt="Auto-EDA Attribution License"></a>
@@ -15,7 +16,8 @@
   <a href="docs/07_WORKED_EXAMPLE.md"><b>End-to-End Walkthrough</b></a> ·
   <a href="examples/eyeriss_168pe/"><b>MIT Eyeriss Replication</b></a> ·
   <a href="examples/tiny_systolic_npu/"><b>2.5-Min Starter NPU</b></a> ·
-  <a href="docs/03_HARD_RULES.md"><b>13 Hard Rules</b></a>
+  <a href="docs/03_HARD_RULES.md"><b>13 Hard Rules</b></a> ·
+  <a href="#18-related-work--references"><b>Related Work &amp; Citations</b></a>
 </p>
 
 **An agentic, fully-open-source workflow for taking any synthesizable RTL design from source
@@ -82,6 +84,8 @@ To verify that Auto-EDA closes literature-scale spatial accelerators — not onl
 | **Routing DRC & Signoff** | Taped-out silicon (`0` DRC) | **`0` DRC violations**, `0` antenna, `1.22 mV` IR drop | Leaf PE $f_{\max} = 515.2\text{ MHz}$, `0` DRC | **Signoff-clean GDSII** |
 | **Power (`@ 200 MHz`)** | `278 mW` @ `1.0 V` (`236 mW` @ `0.82 V`, AlexNet silicon) | **`70.4 mW`** top `SPEF` + `.lib` (`1.1 V` VCD) | **`3.80 mW` / active PE** full leaf `SPEF` (`6.4%` MAC) | `45 nm` vs. `65 nm` LP; `.lib` abstract vs. silicon |
 
+> **Reference baseline:** Y.-H. Chen, T. Krishna, J. S. Emer, and V. Sze, *"Eyeriss: An Energy-Efficient Reconfigurable Accelerator for Deep Convolutional Neural Networks,"* **IEEE Journal of Solid-State Circuits (JSSC)**, vol. 52, no. 1, pp. 127–138, Jan. 2017 ([DOI: `10.1109/JSSC.2016.2616357`](https://doi.org/10.1109/JSSC.2016.2616357)); Row-Stationary dataflow introduced in **ACM/IEEE ISCA 2016**, pp. 367–379 ([DOI: `10.1145/3007787.3001177`](https://doi.org/10.1145/3007787.3001177)).
+
 For a fast ~2.5-minute end-to-end check on a laptop or workstation, start with [`examples/tiny_systolic_npu/`](examples/tiny_systolic_npu/) (`540 × 720 µm`, `12` macros, `928 MHz`, `0 DRC`). For the complete operator walkthrough showing how human prompts, agent gates, and autonomous recovery work step-by-step, read [`docs/07_WORKED_EXAMPLE.md`](docs/07_WORKED_EXAMPLE.md).
 
 ## What you get
@@ -147,7 +151,8 @@ are reported here. What generalizes is the method, and the method is what ships.
 15. [Repository layout](#15-repository-layout)
 16. [Roadmap & the self-improvement loop](#16-roadmap)
 17. [Honesty, limitations, and what this is *not*](#17-honesty--limitations)
-18. [License & citing](#18-license--citing)
+18. [Related work & references](#18-related-work--references)
+19. [License & citing](#19-license--citing)
 
 ---
 
@@ -497,6 +502,13 @@ execution, recovery, and bookkeeping are the agent's.
 
 ## 14. Quickstart
 
+### Zero-install browser & cloud entry points
+
+- **Inspect real 14-layer routed silicon in 1 click (no install):** [**Open the WebGL GDSII Mask Explorer**](https://amir-ghz.github.io/Auto-EDA/viewer/) (`eyeriss_168pe` 195-macro array + `tiny_systolic_npu` 12-macro starter NPU).
+- **Launch a pre-configured cloud terminal in 1 click:** [**Open in GitHub Codespaces**](https://codespaces.new/amir-ghz/Auto-EDA?quickstart=1) (`.devcontainer/devcontainer.json` pre-installs `iverilog`, `yosys`, `klayout`, `numpy`, `Pillow`, and verifies `auto_eda_mcp.py`).
+
+### Local CLI & coding-agent setup
+
 ```bash
 git clone https://github.com/amir-ghz/Auto-EDA.git
 cd Auto-EDA
@@ -507,13 +519,28 @@ bash scripts/bootstrap_toolchain.sh --check --sif /path/to/orfs.sif
 # 2. Run the complete 45 nm worked example end-to-end (~2.5 min -> 0-DRC GDS + die shot):
 ORFS_SIF=/path/to/orfs.sif bash examples/tiny_systolic_npu/build_all.sh
 
-# 3. Render a photorealistic die shot standalone from ANY routed GDSII:
-python3 scripts/render_die_shot.py my_chip.gds -o fig_die.png --sif /path/to/orfs.sif --palette nv-dark
+# 3. Reproduce the 195-macro 168-PE MIT Eyeriss replication:
+ORFS_SIF=/path/to/orfs.sif NUM_CORES=128 bash examples/eyeriss_168pe/build_all.sh
 
-# 4. Use with your coding agent:
-#    • Claude Code: load via .claude-plugin/plugin.json
-#    • Codex / Cursor / Antigravity: AGENTS.md + skills/*/SKILL.md load automatically
-#    • Any MCP client: register `python3 scripts/auto_eda_mcp.py` (stdio, zero pip deps)
+# 4. Render a photorealistic die shot standalone from ANY routed GDSII (NanGate45/ASAP7/Sky130/GF180/IHP):
+python3 scripts/render_die_shot.py my_chip.gds -o fig_die.png --pdk sky130 --palette nv-dark
+
+# 5. Connect your coding agent in one command (zero pip dependencies):
+claude mcp add auto-eda -- python3 "$(pwd)/scripts/auto_eda_mcp.py"
+#    • Claude Code skills/agents: .claude-plugin/plugin.json
+#    • Codex / Cursor / Gemini CLI / Antigravity: AGENTS.md + skills/*/SKILL.md auto-load
+```
+
+### Reusable GitHub Action (`action.yml`)
+
+Render a GDSII die figure + Honesty Disclosure summary automatically in any TinyTapeout, OpenLane, LibreLane, or ORFS pull request:
+
+```yaml
+- uses: amir-ghz/Auto-EDA@main
+  with:
+    gds: results/6_final.gds
+    pdk: sky130
+    palette: nv-dark
 ```
 
 ## 15. Repository layout
@@ -584,7 +611,28 @@ Read this before you cite anything Auto-EDA produces.
   functional behavior without an explicit regression check, because a paper's results have to
   be stable across runs.
 
-## 18. License & citing
+## 18. Related work & references
+
+Auto-EDA builds on the open-source VLSI ecosystem and complements recent research on modular
+physical-design generators and LLM-driven EDA workflows (full comparison table in
+[`docs/08_RELATED_WORK.md`](docs/08_RELATED_WORK.md)):
+
+- **Benchmark architecture replicated in [`examples/eyeriss_168pe/`](examples/eyeriss_168pe/):**
+  - Y.-H. Chen, T. Krishna, J. S. Emer, and V. Sze, *"Eyeriss: An Energy-Efficient Reconfigurable Accelerator for Deep Convolutional Neural Networks,"* **IEEE JSSC**, vol. 52, no. 1, pp. 127–138, Jan. 2017 ([`10.1109/JSSC.2016.2616357`](https://doi.org/10.1109/JSSC.2016.2616357)).
+  - Y.-H. Chen, J. Emer, and V. Sze, *"Eyeriss: A Spatial Architecture for Energy-Efficient Dataflow for Convolutional Neural Networks,"* **ACM/IEEE ISCA**, 2016, pp. 367–379 ([`10.1145/3007787.3001177`](https://doi.org/10.1145/3007787.3001177)).
+- **Open-source silicon stack & PDKs:**
+  - **OpenROAD:** T. Ajayi *et al.*, *"Toward an Open-Source Digital Flow: First Learnings from the OpenROAD Project,"* **ACM/IEEE DAC**, 2019 ([`10.1145/3316781.3326334`](https://doi.org/10.1145/3316781.3326334)).
+  - **Yosys:** C. Wolf, J. Glaser, and J. Kepler, *"Yosys — A Free Verilog Synthesis Suite,"* **Austrochip**, 2013.
+  - **OpenRAM:** M. R. Guthaus *et al.*, *"OpenRAM: An Open-Source Memory Compiler,"* **IEEE/ACM ICCAD**, 2016 ([`10.1145/2966986.2980098`](https://doi.org/10.1145/2966986.2980098)).
+  - **FreePDK45 & ASAP7:** J. E. Stine *et al.*, *"FreePDK: An Open-Source Variation-Aware Design Kit,"* **IEEE MSE**, 2007 ([`10.1109/MSE.2007.44`](https://doi.org/10.1109/MSE.2007.44)); L. T. Clark *et al.*, *"ASAP7: A 7-nm FinFET Predictive Process Design Kit,"* **Microelectronics Journal**, vol. 53, pp. 105–115, 2016 ([`10.1016/j.mejo.2016.04.006`](https://doi.org/10.1016/j.mejo.2016.04.006)).
+- **Modular physical-design flows & agentic EDA systems:**
+  - **mflowgen (Stanford) & Hammer (UC Berkeley):** C. Torng *et al.*, **DAC 2022** ([`10.1145/3489517.3530633`](https://doi.org/10.1145/3489517.3530633)); H. Liew *et al.*, **DAC 2022** ([`10.1145/3489517.3530672`](https://doi.org/10.1145/3489517.3530672)).
+  - **ChatEDA (CUHK):** H. Wu, Z. He *et al.*, *"ChatEDA: A Large Language Model Powered Autonomous Agent for EDA,"* **IEEE TCAD**, vol. 43, no. 10, pp. 3184–3197, Oct. 2024 ([`10.1109/TCAD.2024.3383347`](https://doi.org/10.1109/TCAD.2024.3383347)).
+  - **ORFS-agent & AuDoPEDA (UC San Diego):** A. Ghose, A. B. Kahng, S. Kundu, and Z. Wang, **arXiv:2506.08332** ([link](https://arxiv.org/abs/2506.08332)); A. Ghose, J. Jang, A. B. Kahng, and J. Lee, **arXiv:2601.06268** ([link](https://arxiv.org/abs/2601.06268)).
+  - **MCP4EDA & ASIC-Agent:** Y. Wang *et al.*, **arXiv:2507.19570** ([link](https://arxiv.org/abs/2507.19570)); A. Allam *et al.*, **arXiv:2508.15940** ([link](https://arxiv.org/abs/2508.15940)).
+  - **CHIA (UC Berkeley) & FluxEDA / FluxBench:** E. Cui *et al.*, **arXiv:2606.27350** ([link](https://arxiv.org/abs/2606.27350)); J. Deng *et al.*, **arXiv:2607.17528** ([link](https://arxiv.org/abs/2607.17528)).
+
+## 19. License & citing
 
 **Copyright © 2026 Amir Ghazizadeh. All rights reserved.**
 

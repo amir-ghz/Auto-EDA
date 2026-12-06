@@ -2,7 +2,9 @@
 
 Autonomous end-to-end RTL → 0-DRC GDSII replication of **MIT Eyeriss** (*Y.-H. Chen, T. Krishna,
 J. S. Emer, and V. Sze, "Eyeriss: An Energy-Efficient Reconfigurable Accelerator for Deep
-Convolutional Neural Networks," IEEE JSSC, vol. 52, no. 1, pp. 127–138, Jan. 2017*) on
+Convolutional Neural Networks," IEEE JSSC, vol. 52, no. 1, pp. 127–138, Jan. 2017*,
+[DOI: `10.1109/JSSC.2016.2616357`](https://doi.org/10.1109/JSSC.2016.2616357); Row-Stationary
+architecture introduced in *ACM/IEEE ISCA 2016*, [DOI: `10.1145/3007787.3001177`](https://doi.org/10.1145/3007787.3001177)) on
 FreePDK45/NanGate45 using only free tools (`iverilog`, `Yosys`, `OpenROAD`, `KLayout`).
 
 <p align="center">
@@ -68,3 +70,10 @@ IVERILOG_BIN=iverilog VVP_BIN=vvp \
 PYTHON_BIN=python3 NUM_CORES=128 \
 bash examples/eyeriss_168pe/build_all.sh
 ```
+
+---
+
+## References
+
+1. Y.-H. Chen, T. Krishna, J. S. Emer, and V. Sze, *"Eyeriss: An Energy-Efficient Reconfigurable Accelerator for Deep Convolutional Neural Networks,"* **IEEE Journal of Solid-State Circuits (JSSC)**, vol. 52, no. 1, pp. 127–138, Jan. 2017. DOI: [`10.1109/JSSC.2016.2616357`](https://doi.org/10.1109/JSSC.2016.2616357)
+2. Y.-H. Chen, J. Emer, and V. Sze, *"Eyeriss: A Spatial Architecture for Energy-Efficient Dataflow for Convolutional Neural Networks,"* in **Proc. ACM/IEEE 43rd Annual International Symposium on Computer Architecture (ISCA)**, Jun. 2016, pp. 367–379. DOI: [`10.1145/3007787.3001177`](https://doi.org/10.1145/3007787.3001177)

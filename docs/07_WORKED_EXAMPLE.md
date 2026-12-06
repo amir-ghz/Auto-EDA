@@ -4,10 +4,11 @@ The earlier chapters describe the toolchain, the five stages, and the thirteen r
 This chapter shows **how you actually work with Auto-EDA in practice** — first on the 2.5-minute
 starter accelerator ([`examples/tiny_systolic_npu/`](../examples/tiny_systolic_npu/)), and then on
 a full literature-scale architecture replication: taking **MIT Eyeriss** (*Chen, Krishna, Emer,
-Sze — IEEE JSSC, Jan. 2017*, `12 × 14 = 168` Row-Stationary PEs + `108 KB` Global Buffer = `195`
-macros) from scratch RTL to a **0-DRC routed 45 nm GDSII layout** matching the published core area
-within **`-0.18%`** (`12.23 mm²` `@ 65 nm`-eq vs. `12.25 mm²`) and logic gate count within
-**`+1.51%`** (`1,880k` vs. `1,852k`).
+Sze — IEEE JSSC, Jan. 2017*, [`10.1109/JSSC.2016.2616357`](https://doi.org/10.1109/JSSC.2016.2616357);
+*ISCA 2016*, [`10.1145/3007787.3001177`](https://doi.org/10.1145/3007787.3001177), `12 × 14 = 168`
+Row-Stationary PEs + `108 KB` Global Buffer = `195` macros) from scratch RTL to a **0-DRC routed
+45 nm GDSII layout** matching the published core area within **`-0.18%`** (`12.23 mm²` `@ 65 nm`-eq
+vs. `12.25 mm²`) and logic gate count within **`+1.51%`** (`1,880k` vs. `1,852k`).
 
 ---
 
