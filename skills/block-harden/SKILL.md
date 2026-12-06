@@ -22,10 +22,17 @@ The block passed [`rtl-verify`](../rtl-verify/SKILL.md).
    `SDC_FILE`, a sensible `DIE_AREA`/`CORE_AREA`, `PLACE_DENSITY`, and any SRAM
    `ADDITIONAL_LEFS/LIBS/GDS` the block instantiates.
 
-2. **Layer treaty (the critical part).** Restrict the block to obstruct only ≤ metalN via a
-   `PRE_GLOBAL_ROUTE_TCL` hook (e.g. `route_layers_m6.tcl` sets `set_routing_layers -signal
-   metal1-metal6`). **Do NOT rely on floorplan-stage `set_routing_layers` — it does not persist
-   to the route stages.** The chip PDN needs the top metals (metal8–10) free.
+2. **Layer treaty (the critical part — Rules 1 & 13).** Restrict the block to obstruct only ≤ metalN
+   via a `PRE_GLOBAL_ROUTE_TCL` hook (e.g. [`templates/design/route_layers_m6.tcl`](../../templates/design/route_layers_m6.tcl)).
+   **Do NOT rely on floorplan-stage `set_routing_layers` — it does not persist to the route stages.**
+   - If the block is sparse (`< 50%` of chip area), `metal7` ceiling works well.
+   - **If the block tiles `≥ 50%` of the chip (e.g. a 2D PE array — Rule 13):** cap **both** routing
+     and leaf PDN pins at **`metal6`** using [`templates/design/pdn_block_m6.tcl`](../../templates/design/pdn_block_m6.tcl).
+     Stock `M1-M4-M7` leaf PDN blocks 4 of the 5 horizontal layers (`metal1, 3, 5, 7`), starving
+     top-level horizontal multicast buses (`466 KB -> 2.2 KB` GRT congestion when capped at `metal6`).
+   - **Embedded SRAM placement inside the block (Rule 11):** never place an internal SRAM in the
+     `[halo, halo + 6 µm]` dead zone from a core edge (leaves a 1–3 row sliver triggering `PDN-0179`).
+     Snap `< halo` from the corner or leave `≥ 12 µm` clearance.
 
 3. **Run the block flow** through `generate_abstract`:
    ```bash
@@ -48,6 +55,7 @@ The block passed [`rtl-verify`](../rtl-verify/SKILL.md).
    non-empty before proceeding.
 
 ## Traps → fixes (see docs/03_HARD_RULES.md)
+- `PDN-0179 unable to repair all channels` inside a compact block → embedded SRAM sits in `[halo, halo + 6 µm]` dead zone (Rule 11); snap `< halo` or `≥ 12 µm` from the core edge.
 - `MPL-0006 macro does not fit` → `MACRO_PLACE_HALO = 2 2` (tight block, default halo too big).
 - `RSZ-0060 max buffer count` at CTS → hold storm on a shallow pipeline → `HOLD_SLACK_MARGIN = -0.15`.
 - `repair_timing` grinds, WNS pinned deeply negative → logic depth; give the block a slower

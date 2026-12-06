@@ -49,9 +49,10 @@ groups them into `MACRO_INTERIOR` (OBS treaty leak), `MACRO_EDGE` (pin/halo chok
 | symptom | fix |
 |---|---|
 | `GRT-0118 congestion too high` | escape channel + looser density; if truly out of room, grow die 5–10% |
+| horizontal GRT overflow (`capacity:1 usage:2`) over a 2D block array | `M7` leaf PDN blocks 4/5 horizontal metals (`m1,3,5,7`) — re-harden leaf blocks with `M6` ceiling (`templates/design/pdn_block_m6.tcl`, Rule 13) |
 | detailed route diverges (100k+ violations) | you starved layers — restore the m2-m3 ~0.30 / m4-m10 ~0.10 recipe |
 | `PDN-0006 obstruction on metal8/9` | a block violates the layer treaty — re-harden it ≤ metalN (block-harden Gate G1) |
-| `PDN-0179 unable to repair channels` | die-edge sliver vs strap pitch — snap DIE/CORE to pitch-friendly dims |
+| `PDN-0179 unable to repair channels` | pitch mismatch (Rule 9), `[halo, halo+6µm]` edge sliver (Rule 11), or `tapcell` `2.8 µm` inter-column slivers — pass `--emit-tapcell-tcl` to `gen_macro_placement.py` (Rule 12) |
 | `RSZ-0060 max buffer count` (CTS) | hold storm on a shallow pipeline — `HOLD_SLACK_MARGIN=-0.15` (→ −0.3) |
 | `repair_timing` loops, WNS pinned deeply negative | logic depth, not bufferable — put that logic in a slower clock domain |
 | GRT crash after power recovery | `RECOVER_POWER=0` + patched `global_route.tcl` |

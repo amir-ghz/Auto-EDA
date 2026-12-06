@@ -7,7 +7,8 @@ It works out of the box across **Claude Code** ([`.claude-plugin/plugin.json`](.
 ## Mandatory Reading Before Launching Any P&R Run
 
 1. [`docs/00_PHILOSOPHY.md`](docs/00_PHILOSOPHY.md) — Goals, Gates `G1–G5`, and the non-negotiable **Honesty Doctrine**.
-2. [`docs/03_HARD_RULES.md`](docs/03_HARD_RULES.md) — The 10 hard rules and symptom→root-cause→fix table (`PDN-0006`, `PDN-0179`, `MPL-0020`, `RSZ-0060`, `GRT-0118`, router layer-starvation divergence, and the 10× GDS coordinate scale).
+2. [`docs/03_HARD_RULES.md`](docs/03_HARD_RULES.md) — The 13 hard rules and symptom→root-cause→fix table (`PDN-0006`, `PDN-0179` boundary & `tapcell` slivers, `M6` array layer treaty, `MPL-0020`, `RSZ-0060`, `GRT-0118`, router layer-starvation divergence, and the 10× GDS coordinate scale).
+3. [`docs/07_WORKED_EXAMPLE.md`](docs/07_WORKED_EXAMPLE.md) — End-to-end operator walkthrough from 3-minute starter NPU to 195-macro JSSC accelerator closure.
 
 ## Deterministic CLI Tools (`scripts/`) — Use These Instead of Grepping Raw Logs
 
@@ -17,8 +18,8 @@ Never dump multi-megabyte OpenROAD logs or raw coordinate DRC reports into conte
 |---|---|
 | `scripts/bootstrap_toolchain.sh` | Verify container/simulator stack (`--check`) and extract patched ORFS (`--setup`) |
 | `scripts/plan_srams.py` | Evaluate SRAM banking, halo-aware consolidation, Verilog models, and binary GDSII stubs |
-| `scripts/verify_obs_treaty.py` | **Gate G1:** verify hardened block LEF `OBS` stays ≤ `metalN` before top-level PDN |
-| `scripts/gen_macro_placement.py` | **Gate G2:** generate packed flush-band `macro_placement.tcl` and assert die fit |
+| `scripts/verify_obs_treaty.py` | **Gate G1:** verify hardened block LEF `OBS` stays ≤ `metalN` + Rule-13 horizontal track audit |
+| `scripts/gen_macro_placement.py` | **Gate G2:** generate packed `macro_placement.tcl`, audit Rule-11 slivers, emit Rule-12 `tapcell.tcl`, and assert die fit |
 | `scripts/orfs_digest.py` | Summarize `METRICS2.1` stage JSONs and TritonRoute per-iteration DRC curves in ~40 lines |
 | `scripts/branch_from_odb.py` | Fork an ORFS workdir at `synth`, `floorplan`, `place`, `cts`, or `grt` via hardlinks |
 | `scripts/bracket_runner.py` | Run a two-rung ASHA early-stopping P&R bracket across concurrent workdirs |

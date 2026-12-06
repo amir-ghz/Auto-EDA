@@ -24,7 +24,8 @@ All blocks passed [`block-harden`](../block-harden/SKILL.md) **and** their OBS t
    generator against the synthesized netlist, with a JSON floorplan spec:
    ```bash
    python scripts/gen_macro_placement.py  <floorplan.json>  <1_2_yosys.v>  <out.tcl> \
-          --lef <blockA>=<blockA.lef> --lef <blockB>=<blockB.lef>  --die <W>x<H>
+          --lef <blockA>=<blockA.lef> --lef <blockB>=<blockB.lef>  --die <W>x<H> \
+          --core <x0,y0,x1,y1> --halo <hx,hy> --emit-tapcell-tcl tapcell_chip.tcl
    ```
    The floorplan is **data** (bands of macro-grid regions — see
    [`examples/example_floorplan.json`](../../examples/example_floorplan.json) for a
@@ -34,9 +35,12 @@ All blocks passed [`block-harden`](../block-harden/SKILL.md) **and** their OBS t
    - **escapes odb bracket names** (`ROW\[0\].u_row.BANK\[0\].u`; unescaped → `MPL-0020`) and
      handles plain unescaped instance names too,
    - **packs** bands and floats the `anchor:"top"` band **flush to the die top** so the freed
-     height becomes one full-width routing escape channel (hard rule 4), and
-   - **prints the required die and ASSERTS it fits `--die`** (hard rule 8) — a too-small die
-     fails here in seconds, not at detailed route hours later.
+     height becomes one full-width routing escape channel (hard rule 4),
+   - **audits boundary slivers, inter-column tapcell channels, and array coverage** (hard rules
+     11–13), emitting `tapcell_chip.tcl` (`export TAPCELL_TCL = $(DESIGN_DIR)/tapcell_chip.tcl`)
+     so stock `tapcell`'s `2.8 µm` halo never slices inter-column gaps into `PDN-0179` slivers, and
+   - **prints the required die and ASSERTS it fits `--die`** (hard rule 8, supporting separate
+     `margin_x` / `margin_y`) — a too-small die fails here in seconds, not at detailed route hours later.
 
    To adapt it to your design: write a floorplan JSON describing your bands/regions (grid
    `layout`s: `index_grid` by generate-loop indices, `linear_grid` by sorted order, `single`).
