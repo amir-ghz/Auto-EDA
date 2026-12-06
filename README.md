@@ -40,19 +40,21 @@ their RTL and get a real, defensible, DRC-clean layout — and spend their own t
 design instead of the closure.
 
 <p align="center">
-  <img src="docs/assets/tiny_systolic_npu_die_labeled.png" width="640" alt="tiny_systolic_npu routed 45nm GDS die plot">
+  <img src="docs/assets/eyeriss_168pe_die_labeled.png" width="720" alt="eyeriss_top 168-PE routed 45nm GDS die plot">
 </p>
 
-> **Example output ([`examples/tiny_systolic_npu/`](examples/tiny_systolic_npu/)):** `540 × 720 µm` (`0.389 mm²`) at 45 nm (`FreePDK45/NanGate45`), 12 macros (2×2 hardened `pe_tile` array + 8 `fakeram45_256x32` SRAM banks), 4,200 top-level standard cells, **0 DRC violations**, `fmax = 928 MHz` on the 400 MHz datapath / 100 MHz CSR domains, `15.9 mW` post-route `VCD + SPEF` power — rebuilt from RTL to labeled figure in ~2.5 minutes with one command (`bash examples/tiny_systolic_npu/build_all.sh`). *Disclosure: composited from the routed `6_final.gds` masks via [`scripts/render_die_shot.py`](scripts/render_die_shot.py); standard-cell placement, block internals, routing, clock tree, PDN, and macro outlines are real routed geometry; SRAM bank interiors, channel density fill, and seal ring are representative.*
+> **Flagship replication ([`examples/eyeriss_168pe/`](examples/eyeriss_168pe/) — MIT Eyeriss, IEEE JSSC 2017):** `2,945 × 2,072 µm` (`5.861 mm²` core at `45 nm` / **`12.23 mm²` at `65 nm`-eq vs. `12.25 mm²` published `-0.18%`**), **`195` macros** (`12 × 14 = 168` hardened Row-Stationary `eyeriss_pe` blocks + `27 × 4 KB = 108 KB` Global Buffer SRAMs), **`1,880k` pure-logic NAND2 gates** (`+1.51%` vs. `1,852k` published), `64-bit` RLC codec, zero-skipping `16-bit` MACs, **0 DRC violations**, `fmax = 211.6 MHz` (`200 MHz` target closed; `280 MHz` on `+6.7%` Pareto point). Also ships a fast ~2.5-minute starter NPU ([`examples/tiny_systolic_npu/`](examples/tiny_systolic_npu/), `540 × 720 µm`, `12` macros, `928 MHz`, `0 DRC`). *Disclosure: composited from the routed `6_final.gds` masks via [`scripts/render_die_shot.py`](scripts/render_die_shot.py); standard-cell placement, block internals, routing, clock tree, PDN, and macro outlines are real routed geometry; SRAM bank interiors, channel density fill, and seal ring are representative.*
 
 ## What you get
 
-- **A flow that closes.** Hierarchical block→chip physical design on OpenROAD-Flow-Scripts:
-  each block hardened to a LEF/lib/GDS abstract, then assembled and routed to 0 DRC — with a
-  complete worked multi-macro reference design ([`examples/tiny_systolic_npu/`](examples/tiny_systolic_npu/)).
-- **A troubleshooting map.** Ten hard rules and a symptom→fix table covering the failure modes
-  that cost days to diagnose the first time (`PDN-0006`, `MPL-0020`, `GRT-0118`, silent
-  platform variable overrides, router divergence, the 10× GDS scale quirk).
+- **A flow that closes — from a 3-minute starter NPU to a 195-macro JSSC accelerator.** Hierarchical
+  block→chip physical design on OpenROAD-Flow-Scripts: each block hardened to a LEF/lib/GDS abstract,
+  then assembled and routed to 0 DRC — verified on both [`examples/tiny_systolic_npu/`](examples/tiny_systolic_npu/)
+  (`12` macros) and [`examples/eyeriss_168pe/`](examples/eyeriss_168pe/) (`168` PEs + `27` SRAM banks = `195` macros).
+- **A troubleshooting map.** Thirteen hard rules and a symptom→fix table covering the failure modes
+  that cost days to diagnose the first time (`PDN-0006`, `PDN-0179` boundary/inter-column slivers,
+  `tapcell` ignoring `MACRO_PLACE_HALO`, `M6` leaf layer treaty on large 2D arrays, `MPL-0020`,
+  `GRT-0118`, silent platform variable overrides, router divergence, the 10× GDS scale quirk).
 - **Agent roles, skills, and multi-harness support.** Seven specialist roles and eleven
   procedures, shipping as a Claude Code plugin ([`.claude-plugin/plugin.json`](.claude-plugin/plugin.json)),
   a universal [`AGENTS.md`](AGENTS.md) (Codex, Cursor, Gemini CLI, Antigravity), a zero-dependency
@@ -493,7 +495,8 @@ Auto-EDA/
 └── examples/
     ├── example_floorplan.json     generic 3-band floorplan spec
     ├── example_bracket.json       ASHA early-stopping bracket spec for bracket_runner.py
-    └── tiny_systolic_npu/         end-to-end 45 nm hierarchical NPU (RTL → 0-DRC GDS → figure)
+    ├── tiny_systolic_npu/         fast ~2.5-min 45 nm hierarchical NPU (12 macros → 0-DRC GDS)
+    └── eyeriss_168pe/             195-macro MIT Eyeriss (JSSC 2017) replication (168 PEs, 108 KB GLB, 0 DRC)
 ```
 
 ## 16. Roadmap
@@ -505,6 +508,10 @@ the next design never rediscovers it. Concrete status & next steps:
 
 - **[x] A fully open worked example** — [`examples/tiny_systolic_npu/`](examples/tiny_systolic_npu/)
   ships complete RTL, bit-exact testbenches, hierarchical hardening, and 1-command 0-DRC closure.
+- **[x] Literature-scale accelerator replication** — [`examples/eyeriss_168pe/`](examples/eyeriss_168pe/)
+  replicates MIT Eyeriss (`12×14 = 168` PEs, `108 KB` GLB, `64b` RLC) to **0 DRC** within `-0.18%` of
+  published `65 nm`-equivalent core area and `+1.51%` of published logic gate count, distilling
+  Hard Rules 11–13.
 - **[x] SRAM banking & consolidation planner** — [`scripts/plan_srams.py`](scripts/plan_srams.py)
   quantifies halo/channel overhead, generates Verilog wrappers, and writes binary GDSII stubs.
 - **[x] Two-rung ASHA bracket orchestrator + `.odb` branching** — [`scripts/bracket_runner.py`](scripts/bracket_runner.py)

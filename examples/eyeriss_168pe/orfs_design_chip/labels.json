@@ -1,0 +1,22 @@
+[
+  {
+    "title": "108 KB Global Buffer",
+    "subtitle": "27 x 4 KB SRAM banks · 12 parallel GON ports",
+    "box_um": [22, 24, 506, 2038],
+    "pos_frac": [0.11, 0.78],
+    "outline_rgba": [110, 215, 255, 215]
+  },
+  {
+    "title": "RLC + Multicast GIN/GON",
+    "subtitle": "64b RLC codec · 12 Y-bus controllers",
+    "box_um": [510, 24, 592, 2038],
+    "pos_frac": [0.185, 0.14],
+    "outline_rgba": [255, 215, 95, 210]
+  },
+  {
+    "title": "12 x 14 Row-Stationary PE Array (168 PEs)",
+    "subtitle": "520 B Spad/PE · zero-skipping 16b MAC · 211.6 MHz @ 45 nm (0 DRC)",
+    "box_um": [595, 24, 2906, 2032],
+    "outline_rgba": [125, 245, 170, 215]
+  }
+]

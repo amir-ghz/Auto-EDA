@@ -1,0 +1,32 @@
+{
+  "paper": "Y.-H. Chen, T. Krishna, J. S. Emer, and V. Sze, 'Eyeriss: An Energy-Efficient Reconfigurable Accelerator for Deep Convolutional Neural Networks,' IEEE JSSC, vol. 52, no. 1, pp. 127-138, Jan. 2017",
+  "process_node_nm": 65,
+  "process_flavor": "TSMC 65 nm LP 1P9M CMOS",
+  "pe_rows": 12,
+  "pe_cols": 14,
+  "pe_count": 168,
+  "precision_bits": 16,
+  "core_clock_mhz": 200.0,
+  "core_clock_period_ns": 5.0,
+  "peak_gmac_per_s": 33.6,
+  "peak_gops": 67.2,
+  "glb_sram_kb": 108.0,
+  "glb_banks": "27 x 4 KB (1024x32)",
+  "pe_spad_bytes": 520,
+  "pe_spad_breakdown": {
+    "ifmap_rf_words_16b": 12,
+    "filter_sram_words_16b": 224,
+    "psum_rf_words_16b": 24
+  },
+  "total_pe_spad_kb": 85.3125,
+  "core_width_um_65nm": 3500.0,
+  "core_height_um_65nm": 3500.0,
+  "core_area_mm2_65nm": 12.25,
+  "die_area_mm2_65nm": 16.0,
+  "geom_scaled_core_area_mm2_45nm": 5.8713,
+  "geom_scale_factor_65_to_45": 2.08642,
+  "logic_nand2_gates_k": 1852.0,
+  "offchip_compression": "64-bit Run-Length Compression (RLC)",
+  "measured_alexnet_power_mw_1p0v": 278.0,
+  "measured_alexnet_power_mw_0p82v": 236.0
+}

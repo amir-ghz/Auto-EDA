@@ -1,0 +1,92 @@
+{
+  "die": {
+    "w": 2945,
+    "h": 2072,
+    "margin": 28.0,
+    "gap": 9.5
+  },
+  "macros": {
+    "eyeriss_pe": {
+      "count": 168
+    },
+    "fakeram45_1024x32": {
+      "count": 27,
+      "size": [
+        152.19,
+        107.8
+      ]
+    }
+  },
+  "bands": [
+    {
+      "name": "eyeriss_core",
+      "anchor": "bottom",
+      "regions": [
+        {
+          "name": "glb_col0_wgt_ifmap",
+          "cell": "fakeram45_1024x32",
+          "count": 27,
+          "sort_key": "GEN_BANK",
+          "slice": [
+            0,
+            8
+          ],
+          "layout": "linear_grid",
+          "cols": 1,
+          "x0": 26.6,
+          "pitch": [
+            180.0,
+            268.8
+          ]
+        },
+        {
+          "name": "glb_col1_ifmap",
+          "cell": "fakeram45_1024x32",
+          "count": 27,
+          "sort_key": "GEN_BANK",
+          "slice": [
+            8,
+            15
+          ],
+          "layout": "linear_grid",
+          "cols": 1,
+          "x0": 188.48,
+          "pitch": [
+            180.0,
+            316.4
+          ]
+        },
+        {
+          "name": "glb_col2_psum_gon",
+          "cell": "fakeram45_1024x32",
+          "count": 27,
+          "sort_key": "GEN_BANK",
+          "slice": [
+            15,
+            27
+          ],
+          "layout": "linear_grid",
+          "cols": 1,
+          "x0": 349.98,
+          "pitch": [
+            180.0,
+            168.0
+          ]
+        },
+        {
+          "name": "pe_array_12x14",
+          "cell": "eyeriss_pe",
+          "count": 168,
+          "layout": "index_grid",
+          "row_key": "ROW",
+          "col_key": "COL",
+          "x0": 597.36,
+          "pitch": [
+            165.3,
+            168.0
+          ]
+        }
+      ]
+    }
+  ]
+}

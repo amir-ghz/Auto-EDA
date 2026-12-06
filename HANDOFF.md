@@ -9,10 +9,12 @@ verifying every artifact locally before advancing.
 
 ---
 
-## Pre-Queue Milestone (Active): Agentic Replication of MIT Eyeriss (IEEE JSSC 2017)
+## Pre-Queue Milestone (COMPLETED): Agentic Replication of MIT Eyeriss (IEEE JSSC 2017)
 
-Before executing Milestones 1–5 below, complete the closed-loop replication of **Eyeriss**
-(*Chen, Krishna, Emer, Sze — ISSCC 2016 / IEEE JSSC Jan. 2017*) under `examples/eyeriss_168pe/`:
+Completed under [`examples/eyeriss_168pe/`](examples/eyeriss_168pe/) (`ITERATION_LOG.md`, `SIGNOFF_CERTIFICATE.md: PASS`):
+- **Bit-exact RTL (`iverilog -Wall`):** `896/896` Conv2D+ReLU+RLC outputs matched across all `168` PEs (`55.95%` hardware zero-skipping, `2.09×` output RLC compression).
+- **Converged Signoff (`iter 9`, `w1_12p23mm2_m6`):** **`0` DRC**, **`211.6 MHz`** (`WNS = +0.275 ns` at `5.0 ns`; `280.0 MHz` on `iter 11`), **`5.861 mm²` `@ 45 nm` / `12.23 mm²` `@ 65 nm`-eq core area** (`-0.18%` vs. `12.25 mm²` published), **`1,880k` pure-logic NAND2 gates** (`+1.51%` vs. `1,852k` published), `1.22 mV` VDD IR drop.
+- **Distilled Rules:** Added Hard Rules 11–13 to [`docs/03_HARD_RULES.md`](docs/03_HARD_RULES.md). Ready to proceed sequentially through Milestones 1–5 below.
 
 - **Target published specification (TSMC 65 nm LP, 1P9M):**
   - `12 × 14 = 168` Row-Stationary Processing Elements (`16-bit` fixed-point, `200 MHz`, `33.6 GMAC/s`)

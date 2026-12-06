@@ -1,0 +1,13 @@
+[
+  {
+    "name": "MIT Eyeriss (168 PEs)",
+    "cite": "chen2017eyeriss",
+    "page": "128, Table I",
+    "node_flow": "65 nm TSMC LP (Si)",
+    "memory": "193.3 KB",
+    "area_with_node": "12.25 mm2 core (16.0 die) @65nm",
+    "drc": "0 (Si)",
+    "freq": "200 MHz",
+    "power": "0.278 W (AlexNet @1.0V)"
+  }
+]
