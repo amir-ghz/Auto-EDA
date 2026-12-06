@@ -69,6 +69,7 @@ TOOLS: List[Dict[str, Any]] = [
                 "lef_path": {"type": "string"},
                 "block_name": {"type": "string"},
                 "max_metal": {"type": "integer"},
+                "array_coverage": {"type": "number", "description": "Optional fraction (0..1) of chip area tiled by this block (Rule 13)"},
             },
             "required": ["lef_path", "block_name", "max_metal"],
         },
@@ -160,6 +161,7 @@ TOOLS: List[Dict[str, Any]] = [
                 "output": {"type": "string"},
                 "sif": {"type": "string"},
                 "die_um": {"type": "string"},
+                "pdk": {"type": "string", "enum": ["nangate45", "asap7", "sky130", "gf180", "ihp-sg13g2"]},
                 "palette": {"type": "string", "enum": ["nv-dark", "gold", "blueprint"]},
                 "density_fill": {"type": "boolean"},
                 "seal_ring": {"type": "boolean"},
@@ -205,7 +207,10 @@ def dispatch_tool(name: str, a: Dict[str, Any]) -> Dict[str, Any]:
         return invoke_script("sta_to_rtl.py", cli)
 
     if name == "verify_obs_treaty":
-        return invoke_script("verify_obs_treaty.py", [a["lef_path"], a["block_name"], str(a["max_metal"])])
+        cli = [a["lef_path"], a["block_name"], str(a["max_metal"])]
+        if a.get("array_coverage") is not None:
+            cli += ["--array-coverage", str(a["array_coverage"])]
+        return invoke_script("verify_obs_treaty.py", cli)
 
     if name == "plan_srams":
         cli = ["--json"]
@@ -260,6 +265,8 @@ def dispatch_tool(name: str, a: Dict[str, Any]) -> Dict[str, Any]:
             cli += ["--sif", str(a["sif"])]
         if a.get("die_um"):
             cli += ["--die-um", str(a["die_um"])]
+        if a.get("pdk"):
+            cli += ["--pdk", str(a["pdk"])]
         if a.get("palette"):
             cli += ["--palette", str(a["palette"])]
         if a.get("density_fill"):

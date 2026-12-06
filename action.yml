@@ -1,0 +1,97 @@
+name: "Auto-EDA GDSII Die Shot"
+description: "Render a photorealistic multi-layer die shot + Honesty Disclosure caption from any routed GDSII (NanGate45, ASAP7, Sky130, GF180, IHP-SG13G2)."
+author: "Amir Ghazizadeh"
+
+branding:
+  icon: "cpu"
+  color: "gray-dark"
+
+inputs:
+  gds:
+    description: "Path to routed GDSII file (e.g. results/6_final.gds)"
+    required: true
+  output:
+    description: "Output PNG path"
+    required: false
+    default: "fig_die.png"
+  pdk:
+    description: "PDK layer-map preset: nangate45, asap7, sky130, gf180, or ihp-sg13g2"
+    required: false
+    default: "nangate45"
+  palette:
+    description: "Optical color grade: nv-dark, gold, or blueprint"
+    required: false
+    default: "nv-dark"
+  width-px:
+    description: "Rendered image width in pixels"
+    required: false
+    default: "2400"
+  die-um:
+    description: "Optional true die dimensions WxH in um (e.g. 2945x2072)"
+    required: false
+    default: ""
+  labels:
+    description: "Optional JSON file specifying block/region callout labels"
+    required: false
+    default: ""
+  density-fill:
+    description: "Add representative channel density-fill tiles (disclosed in caption)"
+    required: false
+    default: "false"
+  seal-ring:
+    description: "Add representative perimeter seal ring (disclosed in caption)"
+    required: false
+    default: "false"
+
+outputs:
+  image-path:
+    description: "Path to rendered die-shot PNG"
+    value: ${{ steps.render.outputs.image_path }}
+  caption-path:
+    description: "Path to generated Honesty Disclosure caption text file"
+    value: ${{ steps.render.outputs.caption_path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install headless KLayout and Python imaging dependencies
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq klayout
+        python3 -m pip install --quiet numpy Pillow
+
+    - name: Render GDSII die shot
+      id: render
+      shell: bash
+      env:
+        QT_QPA_PLATFORM: offscreen
+        XDG_RUNTIME_DIR: /tmp/xdg_auto_eda
+        INPUT_GDS: ${{ inputs.gds }}
+        INPUT_OUT: ${{ inputs.output }}
+        INPUT_PDK: ${{ inputs.pdk }}
+        INPUT_PALETTE: ${{ inputs.palette }}
+        INPUT_WIDTH: ${{ inputs.width-px }}
+        INPUT_DIE_UM: ${{ inputs.die-um }}
+        INPUT_LABELS: ${{ inputs.labels }}
+        INPUT_FILL: ${{ inputs.density-fill }}
+        INPUT_SEAL: ${{ inputs.seal-ring }}
+      run: |
+        mkdir -p /tmp/xdg_auto_eda
+        ARGS=("$INPUT_GDS" -o "$INPUT_OUT" --pdk "$INPUT_PDK" --palette "$INPUT_PALETTE" --width-px "$INPUT_WIDTH")
+        [[ -n "$INPUT_DIE_UM" ]] && ARGS+=(--die-um "$INPUT_DIE_UM")
+        [[ -n "$INPUT_LABELS" ]] && ARGS+=(--labels "$INPUT_LABELS")
+        [[ "$INPUT_FILL" == "true" ]] && ARGS+=(--density-fill)
+        [[ "$INPUT_SEAL" == "true" ]] && ARGS+=(--seal-ring)
+
+        python3 "${{ github.action_path }}/scripts/render_die_shot.py" "${ARGS[@]}"
+
+        echo "image_path=$INPUT_OUT" >> "$GITHUB_OUTPUT"
+        echo "caption_path=${INPUT_OUT}.caption.txt" >> "$GITHUB_OUTPUT"
+        if [[ -f "${INPUT_OUT}.caption.txt" ]]; then
+          {
+            echo "### Auto-EDA GDSII Die Shot"
+            echo ""
+            echo "> $(cat "${INPUT_OUT}.caption.txt")"
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
