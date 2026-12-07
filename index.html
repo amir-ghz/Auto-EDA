@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto-EDA: agentic open-source RTL-to-GDS physical-design workflow</title>
+<meta name="description" content="What Auto-EDA is, why it exists, how the flow works, and the MIT Eyeriss case study.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Auto-EDA">
+<meta property="og:title" content="Auto-EDA: agentic open-source RTL-to-GDS physical-design workflow">
+<meta property="og:description" content="What Auto-EDA is, why it exists, how the flow works, and the MIT Eyeriss case study.">
+<meta property="og:image" content="https://amir-ghz.github.io/Auto-EDA/assets/images/social_preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var t='dark';try{var s=localStorage.getItem('auto_eda_theme');if(s==='dark'||s==='light')t=s;}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-root="./" class="splash-page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <a class="brand" href="index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Auto-EDA</span></a>
+    <nav class="top-nav" aria-label="Sections"><a class="" href="start/primer.html">Start here</a><a class="" href="benchmarks/tiny-systolic-npu.html">Examples</a><a class="" href="manual/00-philosophy.html">Learn the flow</a><a class="" href="reference/skills.html">Reference</a><a class=" optional" href="viewer/index.html">Chip viewer</a></nav>
+    <div class="top-actions">
+      <button class="search-btn" id="searchOpenBtn" type="button" aria-label="Search the documentation"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="search-label">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn theme-btn" id="themeBtn" type="button" aria-label="Switch to dark theme"><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+      <a class="star-btn" href="https://github.com/amir-ghz/Auto-EDA" target="_blank" rel="noopener" aria-label="Star Auto-EDA on GitHub (opens in a new tab)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3.2 2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9L12 3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="star-label">Star on GitHub</span></a>
+    </div>
+  </div>
+</header>
+<nav class="sidebar" id="sidebar" aria-label="Documentation"><div class="nav-group"><p class="nav-title">Start here</p><ul class="nav-list"><li><a class="nav-link active" href="index.html" aria-current="page"><span>Overview</span></a></li><li><a class="nav-link" href="start/primer.html"><span>New to chip design?</span></a></li><li><a class="nav-link" href="start/quickstart.html"><span>Quickstart</span></a></li><li><a class="nav-link" href="start/glossary.html"><span>Glossary</span></a></li></ul></div><div class="nav-group"><p class="nav-title">Examples</p><ul class="nav-list"><li><a class="nav-link" href="benchmarks/tiny-systolic-npu.html"><span>Starter NPU</span></a></li><li><a class="nav-link" href="benchmarks/eyeriss-168pe.html"><span>MIT Eyeriss replication</span></a></li><li><a class="nav-link" href="viewer/index.html"><span>Interactive chip viewer</span><span class="nav-ext" aria-hidden="true">&#8599;</span></a></li></ul></div><div class="nav-group"><p class="nav-title">Learn the flow</p><ul class="nav-list"><li><a class="nav-link" href="manual/00-philosophy.html"><span class="nav-num">00</span><span>Philosophy and review gates</span></a></li><li><a class="nav-link" href="manual/01-toolchain.html"><span class="nav-num">01</span><span>Free toolchain and container</span></a></li><li><a class="nav-link" href="manual/02-flow.html"><span class="nav-num">02</span><span>The five-stage flow</span></a></li><li><a class="nav-link" href="manual/03-hard-rules.html"><span class="nav-num">03</span><span>Hard rules (the fix map)</span></a></li><li><a class="nav-link" href="manual/04-parallelism.html"><span class="nav-num">04</span><span>Running trials in parallel</span></a></li><li><a class="nav-link" href="manual/05-area-methodology.html"><span class="nav-num">05</span><span>Measuring area honestly</span></a></li><li><a class="nav-link" href="manual/06-figures.html"><span class="nav-num">06</span><span>Die figures from real layouts</span></a></li><li><a class="nav-link" href="manual/07-worked-example.html"><span class="nav-num">07</span><span>Worked example, end to end</span></a></li><li><a class="nav-link" href="manual/09-how-it-works.html"><span class="nav-num">09</span><span>How it works</span></a></li></ul></div><div class="nav-group"><p class="nav-title">Reference</p><ul class="nav-list"><li><a class="nav-link" href="reference/skills.html"><span>Skills</span></a></li><li><a class="nav-link" href="reference/agents.html"><span>Agents</span></a></li><li><a class="nav-link" href="reference/tools-and-mcp.html"><span>Tools, MCP and GitHub Action</span></a></li><li><a class="nav-link" href="manual/08-related-work.html"><span>Related work and citations</span></a></li></ul></div></nav><div class="scrim" id="scrim"></div><main id="main" class="splash">
+<section class="band hero silicon" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="kicker">Agentic &middot; open-source RTL-to-GDS</p>
+      <h1 id="hero-title">An AI coding agent that takes your RTL to a <span class="gold">DRC&#8209;clean chip layout</span></h1>
+      <p class="hero-lead">Auto-EDA is an agentic, fully open-source physical-design workflow. The agent drives Yosys, OpenROAD and KLayout on your synthesizable Verilog, reads the logs, fixes routing congestion from a written rule book, and stops for your approval at five gates. No commercial PDK or tool license is needed.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="start/primer.html">Start here</a>
+        <a class="btn btn-secondary" href="viewer/index.html">Open the chip viewer</a>
+      </div>
+      <ul class="proof-chips" aria-label="Results of the MIT Eyeriss replication">
+        <li class="ok">0 design-rule violations</li>
+        <li class="via">195 blocks</li>
+        <li>&minus;0.18% vs published area</li>
+      </ul>
+    </div>
+    <figure class="hero-figure">
+      <a class="die-viewport" href="viewer/index.html?design=eyeriss_168pe" aria-label="Open the Eyeriss layout in the chip viewer">
+        <img src="assets/images/eyeriss_168pe_die_hero.jpg" width="1280" height="905" alt="Die shot of the MIT Eyeriss replication: a 12 by 14 grid of processing elements above a row of memory banks, drawn from the routed 45 nm layout" fetchpriority="high">
+        <span class="open-hint" aria-hidden="true">Explore layer by layer &rarr;</span>
+      </a>
+      <figcaption><span><b>MIT Eyeriss replication</b> &middot; 168 PEs + 27 SRAM banks</span><span>2.9 &times; 2.1 mm &middot; 45 nm &middot; routed layout</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band why" id="why" aria-labelledby="why-title">
+  <div class="wrap">
+    <h2 class="band-title" id="why-title">Why I built this</h2>
+    <p class="why-text">I built Auto-EDA as a PhD student, for a problem most hardware researchers eventually hit. I could design an accelerator and simulate it cycle by cycle, but a simulator cannot answer the first questions a reviewer asks: how much area does it take, does it close timing, is the layout DRC-clean? Answering them used to mean a commercial PDK, a commercial tool license and physical-design skills that are not what the research is about, so most of us stop at the simulator and report analytic estimates. Two things have changed. The open toolchain, Yosys and OpenROAD in particular, now takes real RTL to a routed layout with no NDA and no license server. LLM coding agents have become good at the work physical design actually consists of, which is reading tool logs, matching an error to a known failure, changing one setting and running again, many times over. Auto-EDA packages the procedures, the rules that took me days to learn, and the scripts I wrote along the way, so you can point an agent at your RTL, get a layout you can defend, and spend your own time on the design.</p>
+    <p class="why-sign">Amir Ghazizadeh</p>
+  </div>
+</section>
+
+<section class="band band-subtle" id="choose-your-path" aria-labelledby="paths-title">
+  <div class="wrap">
+    <h2 class="band-title" id="paths-title">Choose your path</h2>
+    <p class="band-lead">Three ways in, from zero setup to your own design.</p>
+    <div class="path-grid">
+      <a class="path-card" href="viewer/index.html">
+        <span class="path-head"><span class="path-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/></svg></span><span class="path-meta">No install</span></span>
+        <h3>Look</h3>
+        <p>Open the two routed chips in your browser. Zoom in, switch metal layers on and off, and measure distances on the real geometry.</p>
+        <span class="path-go">Open the chip viewer &rarr;</span>
+      </a>
+      <a class="path-card" href="start/quickstart.html#2-try-simulation-in-the-browser">
+        <span class="path-head"><span class="path-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5h16M4 12h9M4 17.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m16 14 5 3-5 3v-6Z" fill="currentColor"/></svg></span><span class="path-meta">A few minutes</span></span>
+        <h3>Try</h3>
+        <p>Run the starter example. Codespaces gives you simulation and synthesis tools in one click; full place-and-route needs the OpenROAD container on a Linux machine.</p>
+        <span class="path-go">Quickstart &rarr;</span>
+      </a>
+      <a class="path-card" href="start/quickstart.html#4-use-it-on-your-design">
+        <span class="path-head"><span class="path-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M10 2.5V6M14 2.5V6M10 18v3.5M14 18v3.5M2.5 10H6M2.5 14H6M18 10h3.5M18 14h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m9.5 12 1.8 1.8 3.2-3.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="path-meta">Agent setup</span></span>
+        <h3>Use on your design</h3>
+        <p>Connect Claude Code, Codex, Cursor, Gemini CLI or Antigravity. You describe the design and the goal; the agent runs the flow and stops for your review.</p>
+        <span class="path-go">Set up your agent &rarr;</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="step-by-step" aria-labelledby="steps-title">
+  <div class="wrap">
+    <h2 class="band-title" id="steps-title">What happens, step by step</h2>
+    <p class="band-lead">Every design goes through the same five stages. Each one ends in a check that must pass before the next, slower stage starts.</p>
+    <figure class="flow-figure"><img src="assets/images/flow.svg" width="1100" height="548" loading="lazy" alt="The five stages: simulate, harden blocks, assemble, route, sign off, with approval gates G1 to G5 between them. When a run fails, the agent reads the log, matches one of 13 hard rules, applies the written fix and re-runs as parallel trials."></figure>
+    <ol class="steps"><li class="step"><span class="step-num" aria-hidden="true">1</span><h3>Check in simulation</h3><p class="step-tech">RTL verification</p><p class="step-desc">Prove each block gives the right answer, bit for bit, against a reference model before any layout work.</p><a href="reference/skills.html#skill-rtl-verify">rtl-verify skill &rarr;</a></li><li class="step"><span class="step-num" aria-hidden="true">2</span><h3>Build each block once</h3><p class="step-tech">Block hardening</p><p class="step-desc">Lay out each repeated block on its own and save a compact outline the chip can reuse many times.</p><a href="reference/skills.html#skill-block-harden">block-harden skill &rarr;</a></li><li class="step"><span class="step-num" aria-hidden="true">3</span><h3>Place on the chip</h3><p class="step-tech">Chip assembly</p><p class="step-desc">Arrange blocks and memories on the die and check that everything fits, with room left for wiring.</p><a href="reference/skills.html#skill-chip-assemble">chip-assemble skill &rarr;</a></li><li class="step"><span class="step-num" aria-hidden="true">4</span><h3>Wire it and fix routing</h3><p class="step-tech">Place and route</p><p class="step-desc">Connect every pin. When routing jams, the agent matches the error to a known fix and runs again.</p><a href="manual/03-hard-rules.html">The fix map &rarr;</a></li><li class="step"><span class="step-num" aria-hidden="true">5</span><h3>Audit and draw</h3><p class="step-tech">Signoff and die figure</p><p class="step-desc">Re-check area, timing and design rules independently, then draw the die picture from the real layout.</p><a href="reference/skills.html#skill-area-audit">area-audit skill &rarr;</a></li></ol>
+    <p class="band-more"><a href="manual/02-flow.html">Read the full flow in 02 &middot; The five-stage flow &rarr;</a></p>
+  </div>
+</section>
+
+<section class="band band-subtle" id="proof" aria-labelledby="proof-title">
+  <div class="wrap">
+    <h2 class="band-title" id="proof-title">Case study: MIT Eyeriss (JSSC 2017)</h2>
+    <p class="band-lead">A clean-room implementation of MIT's Eyeriss neural-network accelerator, 168 processing elements and 27 memory banks, taken from Verilog to a routed 45 nm layout with free tools and compared with the published chip.</p>
+    <div class="proof-grid">
+      <div class="stat"><p class="stat-num">&minus;0.18%<sup><a href="#fn-scale" aria-label="Footnote 1">1</a></sup></p><p class="stat-label">Core area vs. the published chip</p></div>
+      <div class="stat"><p class="stat-num">+1.51%</p><p class="stat-label">Logic gates (NAND2-equivalent) vs. published</p></div>
+      <div class="stat"><p class="stat-num">211.62<span class="unit">MHz</span></p><p class="stat-label">Clock reached, against a 200 MHz target</p></div>
+      <div class="stat"><p class="stat-num">0</p><p class="stat-label">Router design-rule violations</p></div>
+    </div>
+    <figure class="demo-figure">
+      <a href="viewer/index.html?design=eyeriss_168pe"><img src="assets/images/demo_eyeriss_layers.gif" width="800" height="633" loading="lazy" alt="The routed Eyeriss replica drawn one layer at a time, from transistors up to metal 10, ending with the labeled global buffer, on-chip network and processing-element array"></a>
+      <figcaption>The replica drawn one layer at a time from its routed layout. Cells, wiring, clock tree, power grid and block outlines are real geometry; memory-bank interiors, filler tiles and the seal ring are representative textures.</figcaption>
+    </figure>
+    <div class="proof-foot">
+      <div>
+        <p>Same array shape, same 108 KB global buffer, same on-chip network and compression scheme as the paper. Every number comes from the routed layout's own reports and is re-checked by an independent audit script.</p>
+        <p style="margin-top:14px"><a class="btn btn-secondary sm" href="benchmarks/eyeriss-168pe.html">See the full benchmark &rarr;</a></p>
+      </div>
+      <p class="cite-line">Published baseline: Y.-H. Chen, T. Krishna, J. S. Emer and V. Sze, &ldquo;Eyeriss: An Energy-Efficient Reconfigurable Accelerator for Deep Convolutional Neural Networks,&rdquo; IEEE JSSC, vol. 52, no. 1, 2017, doi: <a href="https://doi.org/10.1109/JSSC.2016.2616357" target="_blank" rel="noopener">10.1109/JSSC.2016.2616357</a>. Row-stationary dataflow: ISCA 2016, doi: <a href="https://doi.org/10.1145/3007787.3001177" target="_blank" rel="noopener">10.1145/3007787.3001177</a>.</p>
+    </div>
+    <p class="footnote" id="fn-scale"><sup>1</sup> Core area was measured at 45 nm (5.861 mm&sup2;) and multiplied by (65/45)&sup2; = 2.0864 (12.23 mm&sup2;) to compare with the published 65 nm core (12.25 mm&sup2;); it is the smallest die size in a bracket around 12.25 mm&sup2; that routed cleanly (a &minus;2.2% trial failed on congestion). Measured and scaled values are always reported separately; see <a href="manual/05-area-methodology.html">05 &middot; Measuring area honestly</a>.</p>
+  </div>
+</section>
+
+<section class="band" id="cite" aria-labelledby="cite-title">
+  <div class="wrap cite-grid">
+    <div>
+      <h2 class="band-title" id="cite-title">Credit and citation</h2>
+      <p>Auto-EDA is released by Amir Ghazizadeh under an attribution license. You can use and adapt it in research and commercial work. Credit the author, and cite it in papers.</p>
+      <div class="link-row">
+        <a href="https://github.com/amir-ghz/Auto-EDA" target="_blank" rel="noopener">Source on GitHub</a>
+        <a href="https://github.com/amir-ghz/Auto-EDA/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a>
+        <a href="https://github.com/amir-ghz/Auto-EDA/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+        <a href="manual/08-related-work.html">Related work</a>
+      </div>
+    </div>
+    <div>
+      <h3>Cite Auto-EDA</h3>
+      <div class="code-wrap"><div class="code-hdr"><span class="code-lang">bibtex</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="lang-bibtex">@software{ghazizadeh2026autoeda,
+  author = {Ghazizadeh, Amir},
+  title  = {Auto-EDA: An Agentic Open-Source RTL-to-GDS Physical-Design Workflow},
+  year   = {2026},
+  url    = {https://github.com/amir-ghz/Auto-EDA}
+}</code></pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="silicon closing" aria-labelledby="closing-title">
+  <div class="wrap">
+    <h2 id="closing-title">If this saved you a week of physical design, star the repo.</h2>
+    <p>Stars help other researchers find a free path from RTL to layout. Issues and new hard rules are welcome too.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="https://github.com/amir-ghz/Auto-EDA" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3.2 2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9L12 3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> Star on GitHub</a>
+      <a class="btn btn-secondary" href="start/quickstart.html">Read the quickstart</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>Auto-EDA &middot; &copy; 2026 Amir Ghazizadeh &middot; <a href="https://github.com/amir-ghz/Auto-EDA/blob/main/LICENSE" target="_blank" rel="noopener">Attribution License</a></span>
+    <span>Built with Claude Code and Antigravity. &middot; <a href="https://github.com/amir-ghz/Auto-EDA" target="_blank" rel="noopener">github.com/amir-ghz/Auto-EDA</a></span>
+  </div>
+</footer>
+<div class="search-backdrop" id="searchBackdrop" role="dialog" aria-modal="true" aria-label="Search">
+  <div class="search-box">
+    <div class="search-field"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input class="search-input" id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Search pages, terms, error codes…" aria-label="Search"></div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-hint"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></div>
+  </div>
+</div>
+<script src="assets/site.js"></script>
+</body>
+</html>

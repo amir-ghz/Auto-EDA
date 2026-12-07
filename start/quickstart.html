@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quickstart — Auto-EDA</title>
+<meta name="description" content="Look, try, or run it on your own design: pick the path that fits.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Auto-EDA">
+<meta property="og:title" content="Quickstart — Auto-EDA">
+<meta property="og:description" content="Look, try, or run it on your own design: pick the path that fits.">
+<meta property="og:image" content="https://amir-ghz.github.io/Auto-EDA/assets/images/social_preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var t='dark';try{var s=localStorage.getItem('auto_eda_theme');if(s==='dark'||s==='light')t=s;}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../" class="doc-page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <a class="brand" href="../index.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Auto-EDA</span></a>
+    <nav class="top-nav" aria-label="Sections"><a class="active" href="primer.html">Start here</a><a class="" href="../benchmarks/tiny-systolic-npu.html">Examples</a><a class="" href="../manual/00-philosophy.html">Learn the flow</a><a class="" href="../reference/skills.html">Reference</a><a class=" optional" href="../viewer/index.html">Chip viewer</a></nav>
+    <div class="top-actions">
+      <button class="search-btn" id="searchOpenBtn" type="button" aria-label="Search the documentation"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="search-label">Search</span><kbd>/</kbd></button>
+      <button class="icon-btn theme-btn" id="themeBtn" type="button" aria-label="Switch to dark theme"><svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+      <a class="star-btn" href="https://github.com/amir-ghz/Auto-EDA" target="_blank" rel="noopener" aria-label="Star Auto-EDA on GitHub (opens in a new tab)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3.2 2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9L12 3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="star-label">Star on GitHub</span></a>
+    </div>
+  </div>
+</header>
+<div class="layout"><nav class="sidebar" id="sidebar" aria-label="Documentation"><div class="nav-group"><p class="nav-title">Start here</p><ul class="nav-list"><li><a class="nav-link" href="../index.html"><span>Overview</span></a></li><li><a class="nav-link" href="primer.html"><span>New to chip design?</span></a></li><li><a class="nav-link active" href="quickstart.html" aria-current="page"><span>Quickstart</span></a></li><li><a class="nav-link" href="glossary.html"><span>Glossary</span></a></li></ul></div><div class="nav-group"><p class="nav-title">Examples</p><ul class="nav-list"><li><a class="nav-link" href="../benchmarks/tiny-systolic-npu.html"><span>Starter NPU</span></a></li><li><a class="nav-link" href="../benchmarks/eyeriss-168pe.html"><span>MIT Eyeriss replication</span></a></li><li><a class="nav-link" href="../viewer/index.html"><span>Interactive chip viewer</span><span class="nav-ext" aria-hidden="true">&#8599;</span></a></li></ul></div><div class="nav-group"><p class="nav-title">Learn the flow</p><ul class="nav-list"><li><a class="nav-link" href="../manual/00-philosophy.html"><span class="nav-num">00</span><span>Philosophy and review gates</span></a></li><li><a class="nav-link" href="../manual/01-toolchain.html"><span class="nav-num">01</span><span>Free toolchain and container</span></a></li><li><a class="nav-link" href="../manual/02-flow.html"><span class="nav-num">02</span><span>The five-stage flow</span></a></li><li><a class="nav-link" href="../manual/03-hard-rules.html"><span class="nav-num">03</span><span>Hard rules (the fix map)</span></a></li><li><a class="nav-link" href="../manual/04-parallelism.html"><span class="nav-num">04</span><span>Running trials in parallel</span></a></li><li><a class="nav-link" href="../manual/05-area-methodology.html"><span class="nav-num">05</span><span>Measuring area honestly</span></a></li><li><a class="nav-link" href="../manual/06-figures.html"><span class="nav-num">06</span><span>Die figures from real layouts</span></a></li><li><a class="nav-link" href="../manual/07-worked-example.html"><span class="nav-num">07</span><span>Worked example, end to end</span></a></li><li><a class="nav-link" href="../manual/09-how-it-works.html"><span class="nav-num">09</span><span>How it works</span></a></li></ul></div><div class="nav-group"><p class="nav-title">Reference</p><ul class="nav-list"><li><a class="nav-link" href="../reference/skills.html"><span>Skills</span></a></li><li><a class="nav-link" href="../reference/agents.html"><span>Agents</span></a></li><li><a class="nav-link" href="../reference/tools-and-mcp.html"><span>Tools, MCP and GitHub Action</span></a></li><li><a class="nav-link" href="../manual/08-related-work.html"><span>Related work and citations</span></a></li></ul></div></nav><div class="scrim" id="scrim"></div><main id="main" class="main"><article class="article"><nav class="crumbs" aria-label="Breadcrumb"><a href="primer.html">Start here</a><span aria-hidden="true">›</span><span aria-current="page">Quickstart</span></nav><h1 id="quickstart">Quickstart<a class="hdr-anchor" href="#quickstart" aria-label="Link to this section">#</a></h1>
+<div class="page-meta"><span>2 min read</span><span class="dot" aria-hidden="true">·</span><a href="https://github.com/amir-ghz/Auto-EDA/blob/main/scripts/build_docs_site.py" target="_blank" rel="noopener">Edit on GitHub</a></div>
+<aside class="summary" aria-label="Summary"><div class="summary-row"><div class="summary-k">In plain terms</div><div class="summary-v"><p>There are three ways in. Look at finished chips in your browser, try the small example yourself, or point an AI coding agent at your own design.</p></div></div><div class="summary-row"><div class="summary-k">Read this if</div><div class="summary-v"><p>you want to see something work before you read how the flow is built.</p></div></div></aside><!--/summary--><details class="toc-inline"><summary>On this page</summary><ul><li class="lvl-2"><a href="#1-look-no-install">1. Look — no install</a></li><li class="lvl-2"><a href="#2-try-simulation-in-the-browser">2. Try — simulation in the browser</a></li><li class="lvl-2"><a href="#3-run-the-full-flow-locally">3. Run the full flow locally</a></li><li class="lvl-2"><a href="#4-use-it-on-your-design">4. Use it on your design</a></li><li class="lvl-2"><a href="#where-to-go-next">Where to go next</a></li></ul></details>
+<h2 id="1-look-no-install">1. Look — no install<a class="hdr-anchor" href="#1-look-no-install" aria-label="Link to this section">#</a></h2>
+<p>Open the <a href="../viewer/index.html">interactive chip viewer</a>. It shows two real routed layouts produced by this flow: the starter NPU (12 blocks) and the MIT Eyeriss replication (195 blocks). Scroll to zoom, drag to pan, and switch metal layers on and off in the left panel.</p>
+<h2 id="2-try-simulation-in-the-browser">2. Try — simulation in the browser<a class="hdr-anchor" href="#2-try-simulation-in-the-browser" aria-label="Link to this section">#</a></h2>
+<p><a href="https://codespaces.new/amir-ghz/Auto-EDA?quickstart=1" target="_blank" rel="noopener">Open the repository in GitHub Codespaces</a>. The container installs Icarus Verilog, Yosys, KLayout, numpy and Pillow, then runs the <a class="gloss" href="glossary.html#term-mcp"><abbr title="Model Context Protocol — An open protocol that lets an AI agent call external tools through a standard interface.">MCP</abbr></a> self-test. That is enough to check the starter design in simulation:</p>
+<div class="code-wrap"><div class="code-hdr"><span class="code-lang">bash</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="lang-bash">iverilog -g2012 -o /tmp/tb_pe_tile.vvp \
+  examples/tiny_systolic_npu/rtl/sram_macros.v \
+  examples/tiny_systolic_npu/rtl/pe_tile.v \
+  examples/tiny_systolic_npu/sim/tb_pe_tile.v
+vvp /tmp/tb_pe_tile.vvp                    # ends with a PASS line
+python3 scripts/auto_eda_mcp.py --self-test</code></pre></div>
+<div class="callout callout-note"><p class="callout-k">Note</p><p>Codespaces does <strong>not</strong> include OpenROAD. Placement, routing and the final layout need the OpenROAD-Flow-Scripts (<a class="gloss" href="glossary.html#term-orfs"><abbr title="OpenROAD-Flow-Scripts — The open Makefile pipeline that chains synthesis, floorplan, placement, CTS, routing, and GDS export into numbered stages.">ORFS</abbr></a>) container described in the next step.</p></div>
+<h2 id="3-run-the-full-flow-locally">3. Run the full flow locally<a class="hdr-anchor" href="#3-run-the-full-flow-locally" aria-label="Link to this section">#</a></h2>
+<p>You need a Linux machine with Apptainer (or Singularity) and the ORFS container image. <a href="../manual/01-toolchain.html">01 · Free toolchain and container</a> explains how to get it.</p>
+<div class="code-wrap"><div class="code-hdr"><span class="code-lang">bash</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="lang-bash">git clone https://github.com/amir-ghz/Auto-EDA.git
+cd Auto-EDA
+
+# Check the container and simulators, and prepare the patched flow
+bash scripts/bootstrap_toolchain.sh --check --sif /path/to/orfs.sif
+
+# Starter NPU: simulation, block layout, chip layout, signoff, die figure
+ORFS_SIF=/path/to/orfs.sif bash examples/tiny_systolic_npu/build_all.sh</code></pre></div>
+<p>The starter run takes a few minutes (about 2 minutes to a routed layout on a multi-core server). Results land in <code>examples/tiny_systolic_npu/work/reports/</code>: simulation logs, the gate checks, a signoff certificate, a LaTeX area table and the die figure. The <a href="../benchmarks/tiny-systolic-npu.html">starter NPU page</a> lists every file.</p>
+<p>The Eyeriss replication uses the same pattern on a large machine:</p>
+<div class="code-wrap"><div class="code-hdr"><span class="code-lang">bash</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="lang-bash">ORFS_SIF=/path/to/orfs.sif NUM_CORES=128 bash examples/eyeriss_168pe/build_all.sh</code></pre></div>
+<h2 id="4-use-it-on-your-design">4. Use it on your design<a class="hdr-anchor" href="#4-use-it-on-your-design" aria-label="Link to this section">#</a></h2>
+<p>Auto-EDA is a set of written procedures (skills), specialist roles (agents) and helper scripts for an AI coding agent. You describe the design and the goal; the agent runs the tools, reads the logs, applies known fixes and stops at five review gates for your approval.</p>
+<p>Register the helper scripts as an MCP server (no pip packages needed):</p>
+<div class="code-wrap"><div class="code-hdr"><span class="code-lang">bash</span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="lang-bash">claude mcp add auto-eda -- python3 &quot;$(pwd)/scripts/auto_eda_mcp.py&quot;</code></pre></div>
+<ul class="doc-list"><li><strong>Claude Code</strong> also loads the skills and agents through the plugin manifest in <code>.claude-plugin/plugin.json</code>.</li><li><strong>Codex, Cursor, Gemini CLI and Antigravity</strong> read <a href="../reference/tools-and-mcp.html"><code>AGENTS.md</code></a> and <code>skills/*/SKILL.md</code> when you open the repository.</li></ul>
+<p>Then state your intent, for example:</p>
+<div class="code-wrap"><div class="code-hdr"><span class="code-lang"></span><button class="copy-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="lang-text">Here is my RTL in rtl/. Target 45 nm and minimize area.
+pe_tile should become a hard macro; the two SRAMs are 256x32.
+Stop at each gate and show me the evidence before continuing.</code></pre></div>
+<p><a href="../manual/00-philosophy.html">00 · Philosophy and review gates</a> explains what the agent is allowed to decide and what it must ask you about.</p>
+<h2 id="where-to-go-next">Where to go next<a class="hdr-anchor" href="#where-to-go-next" aria-label="Link to this section">#</a></h2>
+<ul class="doc-list"><li>New to chip design? Read <a href="primer.html">the primer</a> first; it explains every step in plain language.</li><li>Hit an unfamiliar abbreviation? Hover it for a definition, or open the <a href="glossary.html">glossary</a>.</li><li>See what the full flow produces: <a href="../benchmarks/tiny-systolic-npu.html">Starter NPU</a> and <a href="../benchmarks/eyeriss-168pe.html">MIT Eyeriss replication</a>.</li><li>Want the architecture first? Read <a href="../manual/09-how-it-works.html">09 · How it works</a>.</li><li>Errors during routing? The <a href="../manual/03-hard-rules.html">hard rules</a> page maps symptoms to fixes.</li></ul><nav class="next-step" aria-label="Next step"><a class="next-card" href="glossary.html"><span class="next-k">Next step</span><span class="next-title">Glossary</span><span class="next-desc">Every abbreviation on this site, explained in one or two sentences.</span><span class="next-arrow" aria-hidden="true">&rarr;</span></a><p class="prev-link"><a href="primer.html">&larr; Previous: New to chip design?</a></p></nav></article><aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li><a class="lvl-2" href="#1-look-no-install">1. Look — no install</a></li><li><a class="lvl-2" href="#2-try-simulation-in-the-browser">2. Try — simulation in the browser</a></li><li><a class="lvl-2" href="#3-run-the-full-flow-locally">3. Run the full flow locally</a></li><li><a class="lvl-2" href="#4-use-it-on-your-design">4. Use it on your design</a></li><li><a class="lvl-2" href="#where-to-go-next">Where to go next</a></li></ul></aside></main></div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>Auto-EDA &middot; &copy; 2026 Amir Ghazizadeh &middot; <a href="https://github.com/amir-ghz/Auto-EDA/blob/main/LICENSE" target="_blank" rel="noopener">Attribution License</a></span>
+    <span>Built with Claude Code and Antigravity. &middot; <a href="https://github.com/amir-ghz/Auto-EDA" target="_blank" rel="noopener">github.com/amir-ghz/Auto-EDA</a></span>
+  </div>
+</footer>
+<div class="search-backdrop" id="searchBackdrop" role="dialog" aria-modal="true" aria-label="Search">
+  <div class="search-box">
+    <div class="search-field"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input class="search-input" id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Search pages, terms, error codes…" aria-label="Search"></div>
+    <ul class="search-results" id="searchResults"></ul>
+    <div class="search-hint"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></div>
+  </div>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>
