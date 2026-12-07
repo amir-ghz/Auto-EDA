@@ -5,7 +5,7 @@
 > machine with the ORFS container installed (≈2 min to a routed layout on a large server). Run it
 > first: it confirms your tools are installed correctly and shows every file Auto-EDA produces,
 > before you spend hours on your own design. GitHub Codespaces can run the RTL simulations (command in
-> the [main README](../../README.md#start-here)) but not the layout build.
+> the [main README](../../README.md#quickstart)) but not the layout build.
 >
 > **Read this if:** you are trying Auto-EDA for the first time. For background on the terms
 > below, see [`docs/PRIMER.md`](../../docs/PRIMER.md) and the

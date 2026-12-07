@@ -8,6 +8,8 @@
 > **Read this if:** you want to know what happens, in what order, when you hand Auto-EDA a
 > design, or you need to know which stage an error came from.
 
+![The five Auto-EDA stages from Verilog to a routed GDSII layout, with the approval gates and the agent's fix loop](assets/flow.svg)
+
 Auto-EDA's flow is **hierarchical**. You harden each hard macro/block on its own (take it
 through the complete layout flow by itself) into an *abstract* (LEF + timing lib + GDS: the
 block's outline-and-pins file, its timing library, and its full layout), then assemble the chip

@@ -23,7 +23,7 @@ Terms used throughout (full list in [GLOSSARY.md](GLOSSARY.md)):
   can treat it as a macro.
 - **DRC** (design-rule check): the process's geometric rules (minimum widths, spacings). Here,
   "0 violations" is the count from OpenROAD's detailed router for the open 45 nm kit; see the
-  [README limitations](../README.md#honesty-and-limitations) for what is and is not checked.
+  [README limitations](../README.md#limitations) for what is and is not checked.
 - **ORFS** (OpenROAD-Flow-Scripts): the Makefile pipeline that drives the open-source OpenROAD
   P&R tool through its stages.
 - **Congestion**: more wires wanting to pass through a region than there are routing tracks.
