@@ -1219,7 +1219,7 @@ a.gloss:hover abbr { text-decoration-color: var(--accent); color: var(--accent);
 
 /* ---- Landing page ---- */
 .splash { flex: 1; }
-.wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
 .band { padding: 88px 0; border-top: 1px solid var(--border); }
 .band:first-child { border-top: 0; }
 .band-subtle { background: var(--bg-subtle); }
@@ -1246,8 +1246,7 @@ a.gloss:hover abbr { text-decoration-color: var(--accent); color: var(--accent);
 .silicon .btn-secondary { background: rgba(255, 255, 255, 0.04); color: var(--s-text); border-color: rgba(255, 255, 255, 0.18); }
 .silicon .btn-secondary:hover { background: rgba(255, 255, 255, 0.09); color: var(--s-text); border-color: rgba(255, 255, 255, 0.32); }
 .hero { padding: 84px 0 96px; }
-.hero .wrap { max-width: 1280px; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: 56px; align-items: center; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
 .kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 0.875rem; font-weight: 600; color: var(--s-cyan, var(--cyan)); margin-bottom: 18px; letter-spacing: 0.01em; }
 .kicker::before { content: ""; width: 22px; height: 1px; background: currentColor; opacity: 0.7; }
 .hero h1 {
