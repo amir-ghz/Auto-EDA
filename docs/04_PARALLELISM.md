@@ -1,10 +1,18 @@
 # 04 — Parallelism: the big-machine strategy and the research fan-out
 
-Agentic EDA is only *fast* if you stop running the flow serially. On a large host (the numbers
+> **In plain terms:** A single chip layout run can take hours, so trying settings one at a time
+> wastes days. This chapter shows how to run many variants at once on a large machine and keep
+> the best one, how to use multiple cores inside one run, and how to have several agents read
+> research papers in parallel to build a comparison table.
+>
+> **Read this if:** you have a many-core machine and want results in an afternoon instead of a
+> week, or you need to compare your design against published ones.
+
+Agentic EDA (electronic design automation) is only *fast* if you stop running the flow serially. On a large host (the numbers
 below assume something in the 64–128 core range), the strategy here turns a week of serial
 trial-and-error into an afternoon of concurrent work. Two kinds of parallelism matter: **P&R
-brackets** (across runs) and **research fan-out** (across agents/papers). Both are things an
-orchestrator agent is uniquely good at coordinating.
+brackets** (across place-and-route runs) and **research fan-out** (across agents/papers). Both are things an
+orchestrator agent is well suited to coordinating.
 
 ## 1. Blocks harden in parallel
 
@@ -19,7 +27,8 @@ wait $P2 || exit 1
 ```
 
 Post-optimization, blocks are cheap (minutes). Keep them off the critical path by *not
-touching their RTL* — ORFS stage-caching then skips them entirely.
+touching their RTL* (Verilog source) — ORFS (OpenROAD-Flow-Scripts) stage-caching then skips
+them entirely.
 
 ## 2. Config brackets, not serial loops — the biggest lever
 
@@ -27,7 +36,7 @@ When a knob is *uncertain* (die W/H, `PLACE_DENSITY`, escape-channel width, macr
 naive flow is: run one config, wait 5 hours, tweak, repeat. That is the trap. Instead:
 
 > **Fire a bracket of N variants into distinct workdirs concurrently, and keep whichever
-> routes 0-DRC smallest.**
+> routes 0-DRC smallest.** (0-DRC: zero design-rule-check violations.)
 
 Each variant is a self-contained
 `(orfs_design_chipN, orfs_work_chipN, run_chipN.sh, reports/_chipN.log)` quadruple so they
@@ -38,14 +47,16 @@ never collide. The [`pnr-sweep`](../skills/pnr-sweep/SKILL.md) skill,
 Two refinements cut bracket compute and token cost substantially:
 
 - **Checkpoint forking (`scripts/branch_from_odb.py`).** When variants share synthesis (or
-  placement/CTS) and only vary downstream knobs, hardlink the completed `.odb`/`.sdc` stage
-  checkpoint into each variant workdir instead of re-running upstream stages. GNU `make` in
+  placement/CTS, clock tree synthesis) and only vary downstream knobs, hardlink the completed `.odb`/`.sdc` stage
+  checkpoint (OpenROAD database and timing-constraint files) into each variant workdir instead of re-running upstream stages. GNU `make` in
   ORFS skips every upstream target immediately.
-- **Two-rung ASHA early stopping (`scripts/bracket_runner.py`).** Doomed floorplans usually
+- **Two-rung ASHA early stopping (`scripts/bracket_runner.py`).** ASHA (Asynchronous
+  Successive Halving Algorithm) is the early-stopping scheme used in hyperparameter search,
+  applied here to layout runs. Doomed floorplans usually
   reveal themselves at `3_place.odb` (severe setup slack or wirelength blowup) or by iteration 3
   of detailed routing (DRC count failing to decay). `bracket_runner.py` prunes the bottom half
   at `place`, tails `5_2_route.log` on the survivors, and kills diverging routes by explicit
-  process-group PID rather than burning hours to finish a 100k-DRC run. Summarize each variant
+  process-group PID (process ID) rather than burning hours to finish a 100k-DRC run. Summarize each variant
   with [`scripts/orfs_digest.py`](../scripts/orfs_digest.py) (`METRICS2.1` stage JSONs) rather
   than grepping raw logs.
 
@@ -53,9 +64,9 @@ Sizing the bracket on a big host: each chip P&R wants ~8–16 threads for its de
 so on 128 cores you can run **6–8 variants at once** without oversubscribing. That's a whole
 sweep in one wall-clock window instead of 6–8 serial windows.
 
-## 3. Thread the detailed route
+## 3. Thread the detailed route (use many cores inside one run)
 
-Detailed routing (TritonRoute) is the **one embarrassingly parallel stage** — it partitions
+Detailed routing (TritonRoute, OpenROAD's detailed router) is the **one stage that scales well with threads** — it partitions
 the die into tiles and routes them concurrently. Pass a thread count so it uses your cores:
 
 ```bash
@@ -78,7 +89,9 @@ not a benchmark:
 | **global route** | **1.5–5 h** | **bracket variants** (not threads) |
 | detailed route + finish | 1–2 h | **`NUM_CORES` threads** |
 
-The two red cells are your whole budget. Threads attack the detailed route; brackets attack
+(PDN = power delivery network, the on-chip power grid.)
+
+The last two rows (global and detailed route) are most of your budget. Threads attack the detailed route; brackets attack
 the unpredictable global route by racing configs.
 
 ## 4. The research fan-out (the highest-leverage agentic move)

@@ -1,9 +1,17 @@
 # 01 — Toolchain: every tool, how to get it, and the one patch this repo carries
 
-Everything here is free, installs without root, and needs no NDA or foundry account. The
+> **In plain terms:** Auto-EDA runs on free, open-source chip-design tools. This chapter lists
+> each tool and what it does, explains why they all run inside one container image, and
+> describes the single bug-workaround patch the repo applies. It also covers which open
+> manufacturing process to target.
+>
+> **Read this if:** you are setting up a machine to run the flow, or a tool version error is
+> blocking you.
+
+Everything here is free, installs without root, and needs no NDA (non-disclosure agreement) or foundry account. The
 governing principle: **pin the entire physical-design stack in one container image.** Version
-drift between Yosys and OpenROAD is a top source of irreproducible P&R failures; the
-container eliminates it and makes the flow portable to any Linux box.
+drift between Yosys and OpenROAD is a top source of irreproducible place-and-route (P&R)
+failures; the container eliminates it and makes the flow portable to any Linux box.
 
 ## The stack
 
@@ -18,7 +26,14 @@ container eliminates it and makes the flow portable to any Linux box.
 | **fakeram45** | — | black-box SRAM abstracts for fast P&R (no bitcell GDS) | ships with ORFS/NanGate45 |
 | **FreePDK45 / NanGate45** | — | 45 nm open standard cells + 10-metal routing stack | ships with ORFS |
 
-## The container is the unlock
+Abbreviations in the table: RTL = register-transfer level (the Verilog source); PDN = power
+delivery network (the on-chip power grid); CTS = clock tree synthesis; STA = static timing
+analysis; GDS = GDSII layout file; DRC = design-rule check; SRAM = static RAM (on-chip memory);
+LEF / lib = the outline-and-pins file and the timing library of a block; P&R = place and route;
+PDK = process design kit; ORFS = OpenROAD-Flow-Scripts. Design Compiler is the standard commercial (Synopsys) synthesis tool.
+Full definitions are in the [glossary](GLOSSARY.md).
+
+## Why one container image
 
 Run *all* synthesis/P&R/layout work through one Apptainer (Singularity) image:
 
@@ -38,7 +53,7 @@ apptainer exec "$SIF" bash -c '
 '
 ```
 
-Why Apptainer (not Docker): no daemon, no root, runs on shared HPC nodes, binds the host
+Why Apptainer (not Docker): no daemon, no root, runs on shared HPC (high-performance computing) nodes, binds the host
 filesystem transparently. If you have Docker instead, the `openroad/orfs` image is the same
 content; adjust the `exec` wrapper.
 
@@ -64,7 +79,7 @@ GUI throws `GUI-0077 QStandardPaths`. Bake it into every wrapper.
 
 Keep a host copy of ORFS (`orfs_flow_patched/`) with exactly **one** change:
 `scripts/global_route.tcl` wraps the recover-power incremental-route block in
-`if { ![info exists ::env(RECOVER_POWER)] || $::env(RECOVER_POWER) != 0 }`. This dodges a GRT
+`if { ![info exists ::env(RECOVER_POWER)] || $::env(RECOVER_POWER) != 0 }`. This dodges a global-route (GRT)
 trap that fires on `-allow_congestion` runs (the incremental route after power recovery can crash
 on a congested-but-legal route). All chip P&R then runs with `FLOW_HOME=orfs_flow_patched` and
 `RECOVER_POWER=0`.
@@ -78,11 +93,12 @@ bash scripts/bootstrap_toolchain.sh --check --sif /path/to/orfs.sif
 bash scripts/bootstrap_toolchain.sh --setup ./orfs_flow_patched --sif /path/to/orfs.sif
 ```
 
-## PDK / node choice
+## PDK / node choice — which manufacturing process to target
 
 Default is **FreePDK45 / NanGate45** (45 nm): open, mature OpenROAD support, 10-metal stack,
-ships with fakeram45 macros, and — critically — it is the *same substrate* as many published
-academic hardware papers, so your area lands apples-to-apples with theirs.
+ships with fakeram45 macros, and it is the *same kit* as many published academic hardware
+papers, so your area lands apples-to-apples with theirs. It is an academic kit: no factory
+fabricates it. If you want chips you can actually order, use sky130 or gf180 below.
 
 Other open nodes and when to use them (full discussion in
 [`05_AREA_METHODOLOGY.md`](05_AREA_METHODOLOGY.md#node-choice)):

@@ -73,7 +73,7 @@ Completed under [`examples/eyeriss_168pe/`](examples/eyeriss_168pe/) (`ITERATION
     parallel block harden → `orfs_digest.py` (`0 DRC`) → `SIGNOFF_CERTIFICATE: PASS` →
     `fig_eyeriss_die_labeled.png` + `fig_die_labeled.png`.
   - Draft plain-engineering launch notes (zero marketing hype, leading with measured numbers and
-    Section 17 limitations).
+    the README "Honesty and limitations" section).
 
 ---
 

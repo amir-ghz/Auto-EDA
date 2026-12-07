@@ -1,5 +1,14 @@
 # 08 — Related work & references
 
+> **In plain terms:** Other research groups have built tools that automate parts of the path
+> from hardware source code to a finished chip layout ("RTL-to-GDSII"), some of them with
+> AI agents. This chapter places Auto-EDA among them and lists the papers behind the benchmark
+> designs, the open electronic design automation (EDA) tools, and the process design kits it
+> uses.
+>
+> **Read this if:** you are citing Auto-EDA, comparing it with another system, or looking for the
+> primary source of a tool or benchmark.
+
 Auto-EDA builds directly on the open-source silicon ecosystem and sits alongside recent research on
 modular physical-design flows and tool-interactive LLM agents. This chapter positions Auto-EDA
 against the closest published systems and lists the primary references for the benchmarks, tools,
@@ -11,10 +20,19 @@ and process design kits used across the repository.
 
 | Research Thread | Representative Systems | How Auto-EDA Relates |
 |---|---|---|
-| **Modular physical-design generators** | Stanford **mflowgen** ([Torng et al., DAC 2022](https://doi.org/10.1145/3489517.3530633)), UC Berkeley **Hammer** ([Liew et al., DAC 2022](https://doi.org/10.1145/3489517.3530672)) | Shares the computer-architecture motivation — making defensible RTL-to-GDS accessible to architecture researchers — while targeting 100% license-free open tools (`Yosys` + `ORFS` + `KLayout`) driven by coding-agent skills. |
-| **Autonomous & multi-agent RTL-to-GDS** | **ChatEDA** ([Wu et al., IEEE TCAD 2024](https://doi.org/10.1109/TCAD.2024.3383347)), **MCP4EDA** ([Wang et al., 2025](https://arxiv.org/abs/2507.19570)), **ASIC-Agent** ([Allam et al., 2025](https://arxiv.org/abs/2508.15940)) | Replaces flat single-block flows and custom agent middleware with **hierarchical multi-macro closure** (`block-harden` LEF/lib/GDS abstracts + formal `OBS` layer treaties + `195`-macro packed assembly) in plain `SKILL.md` + zero-dependency stdio MCP. |
-| **OpenROAD / ORFS optimization & coding agents** | UC San Diego **ORFS-agent** ([Ghose et al., 2025](https://arxiv.org/abs/2506.08332)) & **AuDoPEDA** ([Ghose et al., 2026](https://arxiv.org/abs/2601.06268)) | Complements ORFS parameter/engine optimization with multi-core **ASHA early-stopping brackets** (`bracket_runner.py`), `.odb` stage branching (`branch_from_odb.py`), and out-of-band anti-tampering signoff certificates (`verify_signoff.py`). |
-| **Stateful vs. skill-based EDA harnesses** | **FluxEDA / FluxBench** ([Deng et al., 2026](https://arxiv.org/abs/2607.17528)), UC Berkeley **CHIA** ([Cui et al., 2026](https://arxiv.org/abs/2606.27350)) | Addresses the exact late-stage P&R failure modes identified by *FluxBench* — tool-version drift, silent Tcl/Makefile overrides, and router divergence — via a pinned container image, deterministic `METRICS2.1`/spatial-DRC digests, and 13 empirically earned Hard Rules. |
+| **Modular physical-design generators** | Stanford **mflowgen** ([Torng et al., DAC 2022](https://doi.org/10.1145/3489517.3530633)), UC Berkeley **Hammer** ([Liew et al., DAC 2022](https://doi.org/10.1145/3489517.3530672)) | Shares the computer-architecture motivation — making defensible RTL-to-GDS accessible to architecture researchers — while using only license-free open tools (`Yosys` + `ORFS` + `KLayout`) driven by coding-agent skills. |
+| **Autonomous & multi-agent RTL-to-GDS** | **ChatEDA** ([Wu et al., IEEE TCAD 2024](https://doi.org/10.1109/TCAD.2024.3383347)), **MCP4EDA** ([Wang et al., 2025](https://arxiv.org/abs/2507.19570)), **ASIC-Agent** ([Allam et al., 2025](https://arxiv.org/abs/2508.15940)) | Focuses on **hierarchical multi-macro closure** rather than flat single-block flows (`block-harden` LEF/lib/GDS abstracts + a checked `OBS` layer treaty + `195`-macro packed assembly), packaged as plain `SKILL.md` files and a zero-dependency stdio MCP server instead of custom agent middleware. |
+| **OpenROAD / ORFS optimization & coding agents** | UC San Diego **ORFS-agent** ([Ghose et al., 2025](https://arxiv.org/abs/2506.08332)) & **AuDoPEDA** ([Ghose et al., 2026](https://arxiv.org/abs/2601.06268)) | Complements ORFS parameter/engine optimization with multi-core **ASHA early-stopping brackets** (`bracket_runner.py`), `.odb` stage branching (`branch_from_odb.py`), and an independent signoff re-check with file hashes (`verify_signoff.py`). |
+| **Stateful vs. skill-based EDA harnesses** | **FluxEDA / FluxBench** ([Deng et al., 2026](https://arxiv.org/abs/2607.17528)), UC Berkeley **CHIA** ([Cui et al., 2026](https://arxiv.org/abs/2606.27350)) | Targets several of the late-stage P&R failure modes reported by *FluxBench* — tool-version drift, silent Tcl/Makefile overrides, and router divergence — with a pinned container image, deterministic `METRICS2.1`/spatial-DRC digests, and 13 hard rules learned from real failures. |
+
+Abbreviations in the table: RTL = register-transfer level (hardware source code); GDS / GDSII =
+the final layout file format; ORFS = OpenROAD-Flow-Scripts; LEF / lib / GDS abstracts = the
+outline-and-pins file, timing library, and layout that a pre-built block hands to the chip;
+`OBS` = obstruction (metal areas a block occupies); MCP = Model Context Protocol (a standard way
+for AI agents to call tools); ASHA = Asynchronous Successive Halving Algorithm (early stopping);
+`.odb` = OpenROAD database checkpoint; P&R = place and route; DRC = design-rule check;
+DAC = Design Automation Conference; TCAD = IEEE Transactions on Computer-Aided Design. See the
+[glossary](GLOSSARY.md) for fuller definitions.
 
 ---
 

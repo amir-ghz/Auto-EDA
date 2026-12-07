@@ -1,13 +1,24 @@
 # 02 — The flow: hierarchical block → chip, in full
 
-Auto-EDA's flow is **hierarchical**. You harden each hard macro/block on its own into an
-*abstract* (LEF + timing lib + GDS), then assemble the chip from those abstracts. This is the
-single biggest closure and runtime win in the whole methodology:
+> **In plain terms:** This is the step-by-step pipeline Auto-EDA follows, from Verilog source to
+> the final layout file. Large blocks are laid out one at a time first, then the chip is
+> assembled from them, which saves hours on every re-run. Each stage lists what it produces and
+> the checkpoint (gate) a human can review.
+>
+> **Read this if:** you want to know what happens, in what order, when you hand Auto-EDA a
+> design, or you need to know which stage an error came from.
+
+Auto-EDA's flow is **hierarchical**. You harden each hard macro/block on its own (take it
+through the complete layout flow by itself) into an *abstract* (LEF + timing lib + GDS: the
+block's outline-and-pins file, its timing library, and its full layout), then assemble the chip
+from those abstracts. This is the single biggest closure and runtime win in the whole
+methodology:
 
 - You never re-route a block's internals when you tweak the top floorplan.
 - Blocks harden **in parallel**.
-- ORFS stage-caching skips unchanged blocks entirely.
-- Congestion at the top is fought at the top, not tangled up with block-internal routing.
+- ORFS (OpenROAD-Flow-Scripts) stage-caching skips unchanged blocks entirely.
+- Congestion (too many wires competing for the same area) at the top is fought at the top,
+  not tangled up with block-internal routing.
 
 ```
  RTL (rtl/*.v)
@@ -37,18 +48,21 @@ single biggest closure and runtime win in the whole methodology:
 
 ## Stage 0 — Intake
 
-Before any tool runs, the agent reads the RTL and writes down:
+Before any tool runs, the agent reads the RTL (register-transfer level: the Verilog source) and
+writes down:
 
 - **the blocks** — which modules become hard macros (anything large, regular, or repeated),
   and which stay as top-level fabric (thin glue: feeders, wrappers, control).
-- **the memory hierarchy** — capacity, banking, and which SRAM tile maps to each store. On
+- **the memory hierarchy** — capacity, banking, and which SRAM (on-chip static RAM) tile maps
+  to each store. On
   most designs this dominates area, so get it right first.
 - **the clocks** — the main datapath clock and any slow, rarely-exercised domains (rule 3).
 - **the objective** — minimize area? hit a frequency? Both scope the floorplan.
 - **the node** — default 45 nm.
 
 Output: a frozen-config skeleton (one `config.mk` + `constraint.sdc` per block and for the
-chip), from the [`templates/`](../templates/).
+chip), from the [`templates/`](../templates/). (`constraint.sdc` is the SDC timing-constraints
+file: clock period and I/O delays.)
 
 ## Stage 1 — RTL verify
 
@@ -58,18 +72,21 @@ datapath into a recirculating one, or pipeline a combinational one, you must pro
 computes the same function as the reference across a vector suite. A folded/pipelined block
 that is 10× smaller is worthless if it is wrong. Skill: [`rtl-verify`](../skills/rtl-verify/SKILL.md).
 
-## Stage 2 — Block harden
+## Stage 2 — Block harden (lay out each block on its own)
 
-For each block, one ORFS run: `synth → floorplan → place → CTS → route → generate_abstract`,
+For each block, one ORFS run: `synth → floorplan → place → CTS → route → generate_abstract`
+(CTS = clock tree synthesis),
 in its own `orfs_design_<block>/` (config) + `orfs_work_<block>/` (build) pair. Emits the LEF,
 the `_typ.lib`, and `6_final.gds`.
 
-**The layer treaty (Gate G1).** A block must obstruct only up to some metalN; the chip's power
-grid needs the top metals free to lay its straps. Enforce it with a `PRE_GLOBAL_ROUTE_TCL`
+**The layer treaty (Gate G1).** A block must obstruct only up to some metalN (keep its own
+wiring on the lower metal layers); the chip's power grid needs the top metals free to lay its
+straps. Enforce it with a `PRE_GLOBAL_ROUTE_TCL`
 hook that restricts the block's routing layers — the floorplan-stage `set_routing_layers`
 does **not** persist to the route stages, so setting it there silently fails. Then *verify*
-the emitted abstract's `OBS` section actually respects the ceiling before the chip consumes
-it. A block that sneaks an obstruction onto metal8 will blow up the chip PDN three hours later
+the emitted abstract's `OBS` (obstruction) section actually respects the ceiling before the chip consumes
+it. A block that sneaks an obstruction onto metal8 will blow up the chip power delivery network
+(PDN) three hours later
 with `PDN-0006`. Skill: [`block-harden`](../skills/block-harden/SKILL.md).
 
 ## Stage 3 — Chip assemble
@@ -80,9 +97,9 @@ with `PDN-0006`. Skill: [`block-harden`](../skills/block-harden/SKILL.md).
    die edge so the freed area becomes a routing escape channel). Critically, the generator
    **asserts every macro instance exists** and **prints the required die size** so you catch a
    too-small die *before* a long run, not during it.
-   - odb instance names have escaped brackets — `ROW\[0\].u_row.BANK\[0\].u` — the generator
+   - odb (OpenROAD database) instance names have escaped brackets — `ROW\[0\].u_row.BANK\[0\].u` — the generator
      handles the escaping (rule: `MPL-0020 couldn't find macro` = unescaped name).
-3. **P&R:** ORFS floorplan → PDN → global place → CTS → global route → detailed route, with
+3. **P&R (place and route):** ORFS floorplan → PDN → global place → CTS → global route → detailed route, with
    the bounded-congestion recipe (see [`03_HARD_RULES.md`](03_HARD_RULES.md) and
    [`congestion-doctor`](../skills/congestion-doctor/SKILL.md)).
 
@@ -94,7 +111,8 @@ Global route (GRT) then detailed route (DRT/TritonRoute). If congestion blows up
 `congestion-doctor` skill owns recovery: match the symptom (`GRT-0118 congestion too high`,
 `PDN-0179`, `RSZ-0060` hold storm, …) to the fix table, apply, re-run. If a *knob* is
 uncertain rather than a bug (how much escape channel? what place density?), do **not** guess
-serially — fire a `pnr-sweep` bracket of variants in parallel and keep the smallest 0-DRC.
+serially — fire a `pnr-sweep` bracket of variants in parallel and keep the smallest 0-DRC
+(zero design-rule-check violations) result.
 
 ## Stage 5 — GDS merge
 
@@ -102,12 +120,13 @@ serially — fire a `pnr-sweep` bracket of variants in parallel and keep the sma
 internals and SRAM GDS in via `ADDITIONAL_GDS`. Output: one `6_final.gds`.
 
 > **The 10× coordinate quirk:** the streamed chip GDS is internally 10× scale (a def2stream
-> units artifact) — a 4 mm die has a 40000-"µm" bbox. Anything you draw into it later (figure
+> units artifact; def2stream is the step that converts the routed DEF design file to GDS) — a 4 mm die has a 40000-"µm" bbox. Anything you draw into it later (figure
 > textures) must be drawn at 10× true µm. This trips up everyone once; it's rule-tabled.
 
 ## Stage 6 — Signoff + figure
 
-- **area-audit:** parse the OpenROAD/yosys reports (area, WNS/TNS, power, DRC, wirelength,
+- **area-audit:** parse the OpenROAD/yosys reports (area, WNS/TNS — worst and total negative
+  timing slack — power, DRC, wirelength,
   utilization), then build the comparison table against the baselines the
   `baseline-researcher` extracted. Node-normalize; report measured and scaled separately.
 - **die-figure:** the GDS→photoreal pipeline ([`06_FIGURES.md`](06_FIGURES.md)) + the
