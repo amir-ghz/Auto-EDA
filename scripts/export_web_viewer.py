@@ -222,110 +222,151 @@ VIEWER_HTML = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Auto-EDA — Interactive 14-Layer GDSII Die Explorer</title>
+<title>Interactive chip viewer — Auto-EDA</title>
+<meta name="color-scheme" content="dark light">
+<script>(function(){var t='dark';try{var s=localStorage.getItem('auto_eda_theme');if(s==='dark'||s==='light')t=s;}catch(e){}document.documentElement.setAttribute('data-theme',t);})();</script>
 <style>
 :root {
-  --bg: #0a0c0f;
-  --panel: #11151b;
-  --panel-2: #171c24;
-  --border: #252d3a;
-  --text: #e6ebf2;
-  --muted: #8d99ab;
-  --accent: #e5b842;
-  --cyan: #5ec4d4;
-  --green: #4cc38a;
-  --mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --bg: #0b0d10;
+  --panel: #0f1317;
+  --panel-2: #161b21;
+  --border: #222932;
+  --border-strong: #313a45;
+  --text: #f2f4f7;
+  --body: #c4cbd5;
+  --muted: #8e98a5;
+  --accent: #e8b53d;
+  --accent-soft: rgba(232, 181, 61, 0.10);
+  --accent-border: rgba(232, 181, 61, 0.34);
+  --on-accent: #16110a;
+  --cyan: #5cc8d8;
+  --green: #56c98f;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  --panel: #ffffff;
+  --panel-2: #f8f7f4;
+  --border: #e7e3db;
+  --border-strong: #d3cdc1;
+  --text: #15130f;
+  --body: #36322c;
+  --muted: #686155;
+  --accent: #8f5c00;
+  --accent-soft: #fbf4e4;
+  --accent-border: #ebd6a8;
+  --on-accent: #ffffff;
+  --cyan: #0e7490;
+  --green: #157347;
+  color-scheme: light;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; -webkit-font-smoothing: antialiased; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--panel); color: var(--text); font-family: var(--sans); font-size: 14px; -webkit-font-smoothing: antialiased; }
 a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
-.app { display: grid; grid-template-rows: 48px 1fr 32px; grid-template-columns: 290px 1fr; width: 100vw; height: 100vh; }
+.app { display: grid; grid-template-rows: 60px 1fr 32px; grid-template-columns: 316px 1fr; width: 100vw; height: 100vh; }
 
 .topbar {
   grid-column: 1 / -1;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 0 14px; background: var(--panel); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 18px; background: var(--panel); border-bottom: 1px solid var(--border);
+  min-width: 0;
 }
-.brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-.brand-mark {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 24px; height: 24px; border: 1px solid var(--accent); color: var(--accent);
-  font-family: var(--mono); font-weight: 700; font-size: 11px; letter-spacing: -0.5px;
-}
-.brand-title { font-weight: 600; font-size: 13.5px; letter-spacing: 0.2px; color: var(--text); }
-.brand-sep { color: var(--border); }
-.back-link { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
-.back-link:hover { color: var(--text); text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 12px; white-space: nowrap; min-width: 0; }
+.brand-home { display: inline-flex; align-items: center; gap: 9px; color: var(--text); font-weight: 650; font-size: 16px; letter-spacing: -0.01em; }
+.brand-home:hover { text-decoration: none; color: var(--text); }
+.brand-home svg { color: var(--accent); }
+.crumbs { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); min-width: 0; }
+.crumbs a { color: var(--muted); }
+.crumbs a:hover { color: var(--accent); }
+.crumbs .here { color: var(--body); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 
-.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.controls { display: flex; align-items: center; gap: 8px; padding: 4px 2px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.controls::-webkit-scrollbar { display: none; }
+.ctl-label { font-size: 12.5px; color: var(--muted); }
 select, .btn {
-  height: 28px; padding: 0 10px; background: var(--panel-2); color: var(--text);
-  border: 1px solid var(--border); border-radius: 3px; font-family: var(--mono); font-size: 11.5px;
-  cursor: pointer; transition: border-color 0.12s, background 0.12s;
+  height: 32px; padding: 0 11px; background: var(--panel-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px; font-family: var(--sans); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: border-color 0.12s, background 0.12s, color 0.12s; white-space: nowrap;
 }
-select:hover, .btn:hover { border-color: #3d4a5e; }
-.btn.active { border-color: var(--accent); color: var(--accent); background: rgba(229, 184, 66, 0.10); }
-.btn-group { display: inline-flex; border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
-.btn-group .btn { border: none; border-right: 1px solid var(--border); border-radius: 0; height: 26px; }
+select { max-width: 260px; }
+select:hover, .btn:hover { border-color: var(--border-strong); }
+.btn.active { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn kbd { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: 4px; }
+.btn-group { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.btn-group .btn { border: none; border-right: 1px solid var(--border); border-radius: 0; height: 30px; }
 .btn-group .btn:last-child { border-right: none; }
+.btn.icon { width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+.btn.icon:hover { color: var(--text); }
+#paletteGroup { display: flex; }
+#paletteGroup .btn { flex: 1; }
+.vsep { width: 1px; height: 22px; background: var(--border); flex: none; }
 
 .sidebar {
   background: var(--panel); border-right: 1px solid var(--border);
   display: flex; flex-direction: column; overflow-y: auto;
 }
-.sec { padding: 12px 13px; border-bottom: 1px solid var(--border); }
+.sec { padding: 16px 16px; border-bottom: 1px solid var(--border); }
 .sec-hdr {
   display: flex; align-items: center; justify-content: space-between;
-  font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.8px;
-  color: var(--muted); margin-bottom: 8px;
+  font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--muted); margin-bottom: 10px;
 }
-.metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.mcard { background: var(--panel-2); border: 1px solid var(--border); padding: 6px 8px; border-radius: 2px; }
-.mcard-k { font-size: 10px; color: var(--muted); font-family: var(--mono); }
-.mcard-v { font-size: 12.5px; font-weight: 600; font-family: var(--mono); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.sec-hdr span:last-child { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mcard { background: var(--panel-2); border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; }
+.mcard-k { font-size: 11.5px; color: var(--muted); }
+.mcard-v { font-size: 13.5px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 2px; color: var(--text); }
 .mcard-v.ok { color: var(--green); }
 
-.presets { display: flex; flex-wrap: wrap; gap: 5px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
 .preset-btn {
-  padding: 4px 7px; font-family: var(--mono); font-size: 10.5px;
-  background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
-  border-radius: 2px; cursor: pointer;
+  padding: 5px 10px; font-family: var(--sans); font-size: 12.5px; font-weight: 500;
+  background: var(--panel-2); color: var(--body); border: 1px solid var(--border);
+  border-radius: 999px; cursor: pointer;
 }
-.preset-btn:hover, .preset-btn.active { color: var(--text); border-color: var(--accent); background: rgba(229,184,66,0.09); }
+.preset-btn:hover { border-color: var(--border-strong); color: var(--text); }
+.preset-btn.active { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+.preset-note { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 
-.layer-list { display: flex; flex-direction: column; gap: 3px; }
+.layer-list { display: flex; flex-direction: column; gap: 2px; }
+.layer-group { margin: 10px 0 4px; padding: 0 6px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.layer-group:first-child { margin-top: 0; }
+.layer-group b { display: block; color: var(--body); font-weight: 650; font-size: 12.5px; }
 .layer-row {
-  display: grid; grid-template-columns: 16px 14px 1fr auto 38px; align-items: center; gap: 7px;
-  padding: 4px 6px; border-radius: 2px; cursor: pointer; user-select: none;
+  display: grid; grid-template-columns: 16px 14px 1fr auto 44px; align-items: center; gap: 8px;
+  padding: 5px 6px; border-radius: 7px; cursor: pointer; user-select: none;
   border: 1px solid transparent;
 }
 .layer-row:hover { background: var(--panel-2); }
-.layer-row.soloed { border-color: var(--accent); background: rgba(229,184,66,0.08); }
+.layer-row.soloed { border-color: var(--accent-border); background: var(--accent-soft); }
 .layer-row input { cursor: pointer; accent-color: var(--accent); }
-.swatch { width: 11px; height: 11px; border-radius: 1px; border: 1px solid rgba(255,255,255,0.28); }
-.lname { font-family: var(--mono); font-size: 11.5px; color: var(--text); }
+.swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(128,128,128,0.35); }
+.lname { font-size: 13px; color: var(--text); }
 .ldir {
-  font-family: var(--mono); font-size: 9.5px; padding: 1px 4px; border-radius: 2px;
+  font-family: var(--mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px;
   color: var(--muted); border: 1px solid var(--border);
 }
 .solo-btn {
-  font-family: var(--mono); font-size: 9.5px; padding: 2px 4px;
+  font-family: var(--sans); font-size: 11px; font-weight: 600; padding: 2px 4px;
   background: transparent; color: var(--muted); border: 1px solid var(--border);
-  border-radius: 2px; cursor: pointer; text-align: center;
+  border-radius: 6px; cursor: pointer; text-align: center;
 }
-.solo-btn:hover, .layer-row.soloed .solo-btn { color: var(--accent); border-color: var(--accent); }
+.solo-btn:hover, .layer-row.soloed .solo-btn { color: var(--accent); border-color: var(--accent-border); }
 
-.disclosure { font-size: 11px; line-height: 1.45; color: var(--muted); }
+.disclosure { font-size: 12.5px; line-height: 1.55; color: var(--muted); }
 
 .stage {
   position: relative; overflow: hidden; background: #06080a;
   background-image:
-    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(rgba(232,181,61,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232,181,61,0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
   cursor: grab;
 }
 .stage.dragging { cursor: grabbing; }
@@ -334,41 +375,61 @@ canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display
 #hudCanvas { pointer-events: none; }
 
 .hud-pill {
-  position: absolute; top: 12px; left: 12px; pointer-events: none;
-  background: rgba(10, 12, 15, 0.84); border: 1px solid var(--border);
-  padding: 7px 10px; border-radius: 3px; font-family: var(--mono); font-size: 11px;
-  line-height: 1.45; max-width: 460px;
+  position: absolute; top: 14px; left: 14px; pointer-events: none; color: #c4cbd5;
+  background: rgba(7, 9, 11, 0.82); border: 1px solid #262e38;
+  padding: 8px 12px; border-radius: 10px; font-size: 12.5px;
+  line-height: 1.5; max-width: 460px;
 }
-.hud-pill b { color: var(--accent); font-weight: 600; }
+.hud-pill b { color: #e8b53d; font-weight: 650; }
 
 .statusbar {
   grid-column: 1 / -1;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 0 14px; background: var(--panel); border-top: 1px solid var(--border);
-  font-family: var(--mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums;
+  padding: 0 16px; background: var(--panel); border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
 }
-.sb-left, .sb-right { display: flex; align-items: center; gap: 16px; overflow: hidden; white-space: nowrap; }
-.sb-val { color: var(--text); }
+.sb-left, .sb-right { display: flex; align-items: center; gap: 18px; overflow: hidden; white-space: nowrap; }
+.sb-val { color: var(--text); font-family: var(--mono); font-size: 11.5px; }
 
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none;
   align-items: center; justify-content: center; z-index: 50; padding: 24px;
 }
 .modal-backdrop.open { display: flex; }
 .modal {
   background: var(--panel); border: 1px solid var(--border); max-width: 760px; width: 100%;
-  max-height: 84vh; display: flex; flex-direction: column; border-radius: 3px;
+  max-height: 84vh; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.45);
 }
 .modal-hdr {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 12px 16px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-weight: 600;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 18px; border-bottom: 1px solid var(--border); font-weight: 650; font-size: 15px;
 }
-.modal-body { padding: 16px; overflow-y: auto; font-family: var(--mono); font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; color: #cfd8e3; }
+.modal-body { padding: 18px; overflow-y: auto; font-family: var(--mono); font-size: 12px; line-height: 1.6; white-space: pre-wrap; color: var(--body); }
 
+.help-card { max-width: 520px; }
+.help-body { padding: 20px 22px 8px; font-size: 14.5px; line-height: 1.6; color: var(--body); }
+.help-body p { margin-bottom: 12px; }
+.help-list { list-style: none; display: grid; gap: 10px; margin: 4px 0 14px; }
+.help-list li { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: baseline; }
+.help-list .k { font-weight: 650; color: var(--text); font-size: 13.5px; }
+.help-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px 18px; }
+.help-foot label { font-size: 13px; color: var(--muted); display: inline-flex; gap: 8px; align-items: center; }
+
+@media (max-width: 1180px) {
+  .crumbs .crumb-parent, .crumbs .crumb-sep { display: none; }
+  .btn .wide-only { display: none; }
+}
 @media (max-width: 860px) {
-  .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr 220px 28px; }
+  .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr 240px 30px; }
   .sidebar { grid-row: 3; border-right: none; border-top: 1px solid var(--border); }
-  .topbar { height: auto; padding: 8px 10px; flex-wrap: wrap; }
+  .topbar { height: auto; padding: 10px 12px; flex-wrap: wrap; gap: 10px; }
+  .controls { width: 100%; }
+  .sb-right { display: none; }
+  .help-list li { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
 }
 </style>
 </head>
@@ -376,53 +437,66 @@ canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <a class="back-link" href="../index.html">&larr; Auto-EDA Docs</a>
-      <span class="brand-sep">/</span>
-      <span class="brand-mark">GDS</span>
-      <span class="brand-title">14-Layer Silicon Mask Explorer</span>
+      <a class="brand-home" href="../index.html" title="Auto-EDA documentation">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Auto-EDA</span>
+      </a>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a class="crumb-parent" href="../benchmarks/tiny-systolic-npu.html">Examples</a>
+        <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
+        <span class="here" aria-current="page">Interactive chip viewer</span>
+      </nav>
     </div>
     <div class="controls">
-      <label style="font-family:var(--mono);font-size:11px;color:var(--muted);">Design</label>
+      <label class="ctl-label" for="designSelect">Design</label>
       <select id="designSelect"></select>
-      <div class="btn-group" id="paletteGroup">
+      <span class="vsep" aria-hidden="true"></span>
+      <button class="btn active" id="btnCallouts" title="Show or hide the labels for each region of the chip">Labels</button>
+      <button class="btn" id="btnMacros" title="Outline every hard block; hover one to see its name and size">Blocks</button>
+      <button class="btn" id="btnRuler" title="Measure distance in micrometres (shortcut: R)">Ruler<kbd class="wide-only">R</kbd></button>
+      <button class="btn" id="btnFit" title="Fit the whole die in view (shortcut: F)">Fit<kbd class="wide-only">F</kbd></button>
+      <button class="btn" id="btnCert" title="Show the independent signoff certificate for this layout">Certificate</button>
+      <span class="vsep" aria-hidden="true"></span>
+      <button class="btn" id="btnHelp" title="How to use the viewer" aria-haspopup="dialog">Help</button>
+      <button class="btn icon" id="btnTheme" title="Switch light / dark panels" aria-label="Switch light or dark panels"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <aside class="sidebar" aria-label="Layers and measurements">
+    <div class="sec">
+      <div class="sec-hdr"><span>Measured at 45 nm</span><span id="pdkBadge">10 metals</span></div>
+      <div class="metrics-grid" id="metricsGrid"></div>
+    </div>
+    <div class="sec">
+      <div class="sec-hdr"><span>Quick views</span></div>
+      <div class="presets">
+        <button class="preset-btn active" data-preset="all">All layers</button>
+        <button class="preset-btn" data-preset="rule13" title="Rule 13: hardened blocks stop at metal 6 so the chip power grid can use metal 7 and above">Rule 13: metal 6 vs 7</button>
+        <button class="preset-btn" data-preset="signal">Signal wiring (M2&ndash;M7)</button>
+        <button class="preset-btn" data-preset="pdn">Power grid (M8&ndash;M10)</button>
+        <button class="preset-btn" data-preset="feol">Transistors + metal 1</button>
+      </div>
+      <p class="preset-note">Rule 13 view: blocks keep their wiring at metal 6 and below, so the chip-level power grid owns the layers above.</p>
+    </div>
+    <div class="sec">
+      <div class="sec-hdr"><span>Colours</span></div>
+      <div class="btn-group" id="paletteGroup" role="group" aria-label="Colour palette">
         <button class="btn active" data-palette="nv-dark">NV-Dark</button>
         <button class="btn" data-palette="gold">Gold</button>
         <button class="btn" data-palette="blueprint">Blueprint</button>
       </div>
-      <button class="btn active" id="btnCallouts" title="Toggle architectural region callouts">Callouts</button>
-      <button class="btn" id="btnMacros" title="Highlight all placed hard macros & hover to inspect">Macros</button>
-      <button class="btn" id="btnRuler" title="Measure distance in micrometers (Shortcut: R)">Ruler [R]</button>
-      <button class="btn" id="btnCert" title="View out-of-band SHA-256 Signoff Certificate">Signoff Cert</button>
-      <button class="btn" id="btnFit" title="Fit die to viewport (Shortcut: F)">Fit [F]</button>
-    </div>
-  </header>
-
-  <aside class="sidebar">
-    <div class="sec">
-      <div class="sec-hdr"><span>Measured Signoff (45 nm)</span><span id="pdkBadge">1P10M</span></div>
-      <div class="metrics-grid" id="metricsGrid"></div>
-    </div>
-    <div class="sec">
-      <div class="sec-hdr"><span>Stack Presets</span></div>
-      <div class="presets">
-        <button class="preset-btn active" data-preset="all">Full 14-Layer</button>
-        <button class="preset-btn" data-preset="rule13">Rule 13 (M6 vs M7)</button>
-        <button class="preset-btn" data-preset="signal">Signal (M2–M7)</button>
-        <button class="preset-btn" data-preset="pdn">Chip PDN (M8–M10)</button>
-        <button class="preset-btn" data-preset="feol">FEOL + M1</button>
-      </div>
     </div>
     <div class="sec" style="flex:1;">
-      <div class="sec-hdr"><span>Lithography Masks (Top &rarr; Bottom)</span><span id="activeCount">13/13</span></div>
+      <div class="sec-hdr"><span>Layers, top to bottom</span><span id="activeCount">13/13</span></div>
       <div class="layer-list" id="layerList"></div>
     </div>
     <div class="sec">
-      <div class="sec-hdr"><span>Honesty Disclosure</span></div>
+      <div class="sec-hdr"><span>What is real in this picture</span></div>
       <p class="disclosure" id="disclosureText"></p>
     </div>
   </aside>
 
-  <main class="stage" id="stage">
+  <main class="stage" id="stage" aria-label="Chip layout canvas">
     <canvas id="glCanvas"></canvas>
     <canvas id="hudCanvas"></canvas>
     <div class="hud-pill" id="hudBanner"></div>
@@ -430,24 +504,44 @@ canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display
 
   <footer class="statusbar">
     <div class="sb-left">
-      <span>XY: <span class="sb-val" id="sbCoord">—</span></span>
-      <span>Zoom: <span class="sb-val" id="sbZoom">1.00×</span></span>
-      <span>Instance: <span class="sb-val" id="sbInst">Move cursor over die</span></span>
+      <span>Position <span class="sb-val" id="sbCoord">—</span></span>
+      <span>Zoom <span class="sb-val" id="sbZoom">1.00×</span></span>
+      <span>Block <span class="sb-val" id="sbInst">Move the cursor over the die</span></span>
     </div>
     <div class="sb-right">
       <span id="sbRenderer">WebGL</span>
-      <span>Scroll: Zoom · Drag: Pan · [R]: Ruler · [F]: Fit</span>
+      <span>Scroll to zoom · Drag to pan · R ruler · F fit</span>
     </div>
   </footer>
 </div>
 
-<div class="modal-backdrop" id="certModal">
+<div class="modal-backdrop" id="certModal" role="dialog" aria-modal="true" aria-labelledby="certTitle">
   <div class="modal">
     <div class="modal-hdr">
-      <span>SIGNOFF_CERTIFICATE.md (verify_signoff.py)</span>
+      <span id="certTitle">Signoff certificate (verify_signoff.py)</span>
       <button class="btn" id="closeModal">Close</button>
     </div>
     <div class="modal-body" id="certBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal help-card">
+    <div class="modal-hdr"><span id="helpTitle">How to read this chip</span><button class="btn" id="closeHelp" aria-label="Close help">Close</button></div>
+    <div class="help-body">
+      <p>This is the real routed layout, drawn from the final GDS file. Each metal layer is a separate image you can switch on and off.</p>
+      <ul class="help-list">
+        <li><span class="k">Zoom</span><span>Scroll over the chip. Press F to fit it again.</span></li>
+        <li><span class="k">Pan</span><span>Click and drag.</span></li>
+        <li><span class="k">Layers</span><span>Tick metal layers on and off in the left panel, or press SOLO to see one alone.</span></li>
+        <li><span class="k">Rule 13</span><span>The &ldquo;Rule 13&rdquo; quick view shows why leaf blocks stop at metal 6: the layers above belong to the chip&rsquo;s power grid.</span></li>
+        <li><span class="k">Measure</span><span>Press R, then drag to measure in micrometres.</span></li>
+      </ul>
+    </div>
+    <div class="help-foot">
+      <span style="font-size:13px;color:var(--muted)">Reopen any time with Help.</span>
+      <button class="btn primary" id="helpOk">Got it</button>
+    </div>
   </div>
 </div>
 
@@ -627,24 +721,44 @@ if (gl) {
 }
 document.getElementById("sbRenderer").textContent = gl ? "WebGL GPU" : "Canvas2D";
 
+const LAYER_GROUPS = {
+  chip:   ["Chip-level wiring and power grid", "Metal 7–10: long wires and the power straps that feed every block."],
+  block:  ["Inside the blocks", "Metal 1–6 and via 1: local wiring. Hardened blocks stop at metal 6 (Rule 13)."],
+  device: ["Transistors", "Active area and polysilicon gates, where the logic switches."]
+};
+const LAYER_GROUP_OF = {
+  m10: "chip", m9: "chip", m8: "chip", m7: "chip",
+  m6: "block", m5: "block", m4: "block", m3: "block", m2: "block", via1: "block", m1: "block",
+  poly: "device", active: "device"
+};
+
 function buildLayerUI() {
   const list = document.getElementById("layerList");
   list.innerHTML = "";
   const pal = PALETTES[state.palette];
   const rev = [...LAYER_META].reverse();
   let activeN = 0;
+  let lastGrp = null;
   for (const l of rev) {
+    const grp = LAYER_GROUP_OF[l.id];
+    if (grp && grp !== lastGrp) {
+      lastGrp = grp;
+      const gh = document.createElement("div");
+      gh.className = "layer-group";
+      gh.innerHTML = `<b>${LAYER_GROUPS[grp][0]}</b>${LAYER_GROUPS[grp][1]}`;
+      list.appendChild(gh);
+    }
     const [hex] = pal[l.id];
     const isOn = state.solo ? (state.solo === l.id) : state.enabled[l.id];
     if (isOn) activeN++;
     const row = document.createElement("div");
     row.className = "layer-row" + (state.solo === l.id ? " soloed" : "");
     row.innerHTML = `
-      <input type="checkbox" ${state.enabled[l.id] ? "checked" : ""} data-id="${l.id}">
+      <input type="checkbox" ${state.enabled[l.id] ? "checked" : ""} data-id="${l.id}" aria-label="Show ${l.label}">
       <span class="swatch" style="background:${hex}"></span>
       <span class="lname">${l.label}</span>
       <span class="ldir">${l.dir}</span>
-      <button class="solo-btn" data-solo="${l.id}">${state.solo === l.id ? "ON" : "SOLO"}</button>
+      <button class="solo-btn" data-solo="${l.id}">${state.solo === l.id ? "On" : "Solo"}</button>
     `;
     row.addEventListener("click", (e) => {
       if (e.target.dataset.solo) {
@@ -670,12 +784,12 @@ function renderMetrics() {
   const m = d.metrics || {};
   const g = document.getElementById("metricsGrid");
   const cells = [
-    ["Core / Die", `${(m.core_area_mm2||0).toFixed(3)} / ${(m.die_area_mm2||0).toFixed(3)} mm²`, ""],
-    ["Routing DRC", `${m.drc ?? 0} violations`, "ok"],
-    ["Signoff fmax", `${(m.fmax_mhz||0).toFixed(1)} MHz`, ""],
-    ["Setup WNS", `${m.setup_wns_ns >= 0 ? "+" : ""}${(m.setup_wns_ns||0).toFixed(3)} ns`, "ok"],
-    ["Hard Macros", `${m.macros ?? d.macros.length}`, ""],
-    ["VDD IR Drop", `${(m.vdd_drop_mv||0).toFixed(2)} mV`, ""]
+    ["Core / die area", `${(m.core_area_mm2||0).toFixed(3)} / ${(m.die_area_mm2||0).toFixed(3)} mm²`, ""],
+    ["Design-rule violations", `${m.drc ?? 0}`, "ok"],
+    ["Max clock (fmax)", `${(m.fmax_mhz||0).toFixed(1)} MHz`, ""],
+    ["Timing margin (WNS)", `${m.setup_wns_ns >= 0 ? "+" : ""}${(m.setup_wns_ns||0).toFixed(3)} ns`, "ok"],
+    ["Hard blocks", `${m.macros ?? d.macros.length}`, ""],
+    ["Supply drop (IR)", `${(m.vdd_drop_mv||0).toFixed(2)} mV`, ""]
   ];
   g.innerHTML = cells.map(([k, v, cls]) => `
     <div class="mcard"><div class="mcard-k">${k}</div><div class="mcard-v ${cls}">${v}</div></div>
@@ -888,7 +1002,7 @@ function renderFrame() {
   }
 
   if (state.showCallouts && state.design.labels) {
-    hudCtx.font = "600 12px 'IBM Plex Sans', sans-serif";
+    hudCtx.font = "600 12px system-ui, sans-serif";
     for (const lb of state.design.labels) {
       if (!lb.box_um) continue;
       const [bx0, by0, bx1, by1] = lb.box_um;
@@ -906,9 +1020,9 @@ function renderFrame() {
         const [dw, dh] = state.design.die_um;
         [cx, cy] = umToScreen(lb.pos_frac[0] * dw, lb.pos_frac[1] * dh);
       }
-      hudCtx.font = "600 11.5px 'IBM Plex Mono', monospace";
+      hudCtx.font = "600 11.5px ui-monospace, Menlo, Consolas, monospace";
       const tw1 = hudCtx.measureText(lb.title).width;
-      hudCtx.font = "10.5px 'IBM Plex Mono', monospace";
+      hudCtx.font = "10.5px ui-monospace, Menlo, Consolas, monospace";
       const tw2 = lb.subtitle ? hudCtx.measureText(lb.subtitle).width : 0;
       const bw = Math.max(tw1, tw2) + 16;
       const bh = lb.subtitle ? 36 : 22;
@@ -918,12 +1032,12 @@ function renderFrame() {
       hudCtx.lineWidth = 1;
       hudCtx.strokeRect(cx - bw * 0.5, cy - bh * 0.5, bw, bh);
       hudCtx.fillStyle = "#f2f5f9";
-      hudCtx.font = "600 11.5px 'IBM Plex Mono', monospace";
+      hudCtx.font = "600 11.5px ui-monospace, Menlo, Consolas, monospace";
       hudCtx.textAlign = "center";
       hudCtx.fillText(lb.title, cx, cy - (lb.subtitle ? 3 : -4));
       if (lb.subtitle) {
         hudCtx.fillStyle = "#9aa7b8";
-        hudCtx.font = "10px 'IBM Plex Mono', monospace";
+        hudCtx.font = "10px ui-monospace, Menlo, Consolas, monospace";
         hudCtx.fillText(lb.subtitle, cx, cy + 11);
       }
     }
@@ -946,7 +1060,7 @@ function renderFrame() {
     const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
     const dist = Math.hypot(dx, dy), manh = dx + dy;
     const label = `L=${dist.toFixed(1)} µm  (ΔX=${dx.toFixed(1)}, ΔY=${dy.toFixed(1)}, Manh=${manh.toFixed(1)} µm)`;
-    hudCtx.font = "600 11px 'IBM Plex Mono', monospace";
+    hudCtx.font = "600 11px ui-monospace, Menlo, Consolas, monospace";
     const lw = hudCtx.measureText(label).width + 14;
     const mx = (sx0 + sx1) * 0.5, my = (sy0 + sy1) * 0.5 - 16;
     hudCtx.fillStyle = "rgba(10, 12, 15, 0.92)";
@@ -1098,6 +1212,13 @@ document.getElementById("certModal").addEventListener("click", (e) => {
 });
 
 window.addEventListener("keydown", (e) => {
+  const hm = document.getElementById("helpModal");
+  if (hm && hm.classList.contains("open")) {
+    if (e.key === "Escape") closeHelp();
+    return;
+  }
+  const tag = (document.activeElement && document.activeElement.tagName) || "";
+  if (tag === "SELECT" || tag === "INPUT") { if (e.key !== "Escape") return; }
   if (e.key === "f" || e.key === "F") fitToStage();
   if (e.key === "r" || e.key === "R") document.getElementById("btnRuler").click();
   if (e.key === "Escape") {
@@ -1110,6 +1231,33 @@ window.addEventListener("keydown", (e) => {
 const urlSlug = new URLSearchParams(window.location.search).get("design");
 const initSlug = (urlSlug && CATALOG.some(c => c.slug === urlSlug)) ? urlSlug : CATALOG[0].slug;
 designSel.value = initSlug;
+// First-visit help overlay (dismissible; reopen with the Help button)
+const helpModal = document.getElementById("helpModal");
+function openHelp() {
+  helpModal.classList.add("open");
+  document.getElementById("helpOk").focus();
+}
+function closeHelp() {
+  helpModal.classList.remove("open");
+  try { localStorage.setItem("auto_eda_viewer_help_v1", "1"); } catch (err) {}
+  document.getElementById("btnHelp").focus();
+}
+document.getElementById("btnHelp").addEventListener("click", openHelp);
+document.getElementById("closeHelp").addEventListener("click", closeHelp);
+document.getElementById("helpOk").addEventListener("click", closeHelp);
+helpModal.addEventListener("click", (e) => { if (e.target === helpModal) closeHelp(); });
+let seenHelp = false;
+try { seenHelp = localStorage.getItem("auto_eda_viewer_help_v1") === "1"; } catch (err) {}
+if (!seenHelp) openHelp();
+
+// Panel theme follows the docs site (dark by default)
+document.getElementById("btnTheme").addEventListener("click", () => {
+  const r = document.documentElement;
+  const next = r.getAttribute("data-theme") === "light" ? "dark" : "light";
+  r.setAttribute("data-theme", next);
+  try { localStorage.setItem("auto_eda_theme", next); } catch (err) {}
+});
+
 loadDesign(initSlug);
 </script>
 </body>
