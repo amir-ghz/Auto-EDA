@@ -38,6 +38,10 @@ GITHUB_BLOB = GITHUB_REPO + "/blob/main"
 GITHUB_TREE = GITHUB_REPO + "/tree/main"
 GITHUB_EDIT = GITHUB_REPO + "/edit/main"
 CODESPACES_URL = "https://codespaces.new/amir-ghz/Auto-EDA?quickstart=1"
+SITE_URL = "https://amir-ghz.github.io/Auto-EDA/"
+DEFAULT_DESC = ("Auto-EDA is an agentic, fully open-source RTL-to-GDS physical-design workflow. "
+                "An AI coding agent takes synthesizable Verilog to a DRC-clean GDSII layout with Yosys, "
+                "OpenROAD and KLayout.")
 
 # ---------------------------------------------------------------------------------------------
 # Page registry (reading order)
@@ -96,7 +100,7 @@ def build_registry() -> List[Dict[str, Any]]:
     """Return every navigable page, in reading order. Missing optional sources are skipped."""
     pages: List[Dict[str, Any]] = [
         dict(out="index.html", label="Overview", group=GROUP_START, src="README.md",
-             desc="What Auto-EDA is, three ways in, and the proof that it works."),
+             desc="What Auto-EDA is, why it exists, how the flow works, and the MIT Eyeriss case study."),
     ]
     if src_exists("docs/PRIMER.md"):
         pages.append(dict(out="start/primer.html", label="New to chip design?", group=GROUP_START,
@@ -1332,6 +1336,13 @@ a.gloss:hover abbr { text-decoration-color: var(--accent); color: var(--accent);
 .step p.step-desc { font-size: 0.9375rem; line-height: 1.55; color: var(--text-body); flex: 1; margin-top: 4px; }
 .step a { font-size: 0.875rem; font-weight: 600; margin-top: 6px; }
 .band-more { margin-top: 28px; font-size: 1rem; }
+.why-text { margin-top: 18px; font-size: 1.125rem; line-height: 1.75; color: var(--text); max-width: 74ch; }
+.why-sign { margin-top: 14px; font-size: 0.9375rem; font-weight: 600; color: var(--text-muted); }
+.flow-figure { margin: 36px 0 0; }
+.flow-figure img { display: block; width: 100%; height: auto; border-radius: 18px; }
+.demo-figure { margin: 36px auto 0; max-width: 800px; }
+.demo-figure img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--border); }
+.demo-figure figcaption { margin-top: 10px; font-size: 0.875rem; line-height: 1.6; color: var(--text-muted); }
 
 .proof-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 40px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--bg); }
 .stat { padding: 26px 24px; border-left: 1px solid var(--border); position: relative; }
@@ -1897,14 +1908,20 @@ def render_page(
         )
 
     desc = description or (page["desc"] if page else "")
-    doc_title = "Auto-EDA — open-source chip layout with an AI agent" if splash else f"{title} — Auto-EDA"
+    doc_title = "Auto-EDA: agentic open-source RTL-to-GDS physical-design workflow" if splash else f"{title} — Auto-EDA"
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(doc_title)}</title>
-<meta name="description" content="{html.escape(desc or 'Auto-EDA: take hardware design code to a routed, design-rule-clean chip layout with free tools and an AI coding agent.')}">
+<meta name="description" content="{html.escape(desc or DEFAULT_DESC)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Auto-EDA">
+<meta property="og:title" content="{html.escape(doc_title)}">
+<meta property="og:description" content="{html.escape(desc or DEFAULT_DESC)}">
+<meta property="og:image" content="{SITE_URL}assets/images/social_preview.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 {THEME_BOOT}
 <link rel="stylesheet" href="{html.escape(rel('assets/site.css'))}">
@@ -2132,9 +2149,9 @@ def build_landing(site: Site, hero_img: Tuple[str, int, int]) -> str:
 <section class="band hero silicon" aria-labelledby="hero-title">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="kicker">Open source &middot; Yosys, OpenROAD and KLayout</p>
-      <h1 id="hero-title">From hardware design code to a routed chip layout — <span class="gold">with free tools and an AI agent doing the grind</span></h1>
-      <p class="hero-lead">Auto-EDA gives an AI coding agent the procedures, hard-won rules and checks it needs to carry your Verilog through the open-source flow to a routed layout with zero router design-rule violations, while you review at five gates.</p>
+      <p class="kicker">Agentic &middot; open-source RTL-to-GDS</p>
+      <h1 id="hero-title">An AI coding agent that takes your RTL to a <span class="gold">DRC&#8209;clean chip layout</span></h1>
+      <p class="hero-lead">Auto-EDA is an agentic, fully open-source physical-design workflow. The agent drives Yosys, OpenROAD and KLayout on your synthesizable Verilog, reads the logs, fixes routing congestion from a written rule book, and stops for your approval at five gates. No commercial PDK or tool license is needed.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="{site.start_target}">Start here</a>
         <a class="btn btn-secondary" href="viewer/index.html">Open the chip viewer</a>
@@ -2150,12 +2167,20 @@ def build_landing(site: Site, hero_img: Tuple[str, int, int]) -> str:
         <img src="{img_src}" width="{img_w}" height="{img_h}" alt="Die shot of the MIT Eyeriss replication: a 12 by 14 grid of processing elements above a row of memory banks, drawn from the routed 45 nm layout" fetchpriority="high">
         <span class="open-hint" aria-hidden="true">Explore layer by layer &rarr;</span>
       </a>
-      <figcaption><span><b>MIT Eyeriss replication</b> &middot; 168 PEs + 27 SRAM banks</span><span>2.9 &times; 2.1 mm &middot; 45 nm &middot; real routed geometry</span></figcaption>
+      <figcaption><span><b>MIT Eyeriss replication</b> &middot; 168 PEs + 27 SRAM banks</span><span>2.9 &times; 2.1 mm &middot; 45 nm &middot; routed layout</span></figcaption>
     </figure>
   </div>
 </section>
 
-<section class="band" id="choose-your-path" aria-labelledby="paths-title">
+<section class="band why" id="why" aria-labelledby="why-title">
+  <div class="wrap">
+    <h2 class="band-title" id="why-title">Why I built this</h2>
+    <p class="why-text">I built Auto-EDA as a PhD student, for a problem most hardware researchers eventually hit. I could design an accelerator and simulate it cycle by cycle, but a simulator cannot answer the first questions a reviewer asks: how much area does it take, does it close timing, is the layout DRC-clean? Answering them used to mean a commercial PDK, a commercial tool license and physical-design skills that are not what the research is about, so most of us stop at the simulator and report analytic estimates. Two things have changed. The open toolchain, Yosys and OpenROAD in particular, now takes real RTL to a routed layout with no NDA and no license server. LLM coding agents have become good at the work physical design actually consists of, which is reading tool logs, matching an error to a known failure, changing one setting and running again, many times over. Auto-EDA packages the procedures, the rules that took me days to learn, and the scripts I wrote along the way, so you can point an agent at your RTL, get a layout you can defend, and spend your own time on the design.</p>
+    <p class="why-sign">Amir Ghazizadeh</p>
+  </div>
+</section>
+
+<section class="band band-subtle" id="choose-your-path" aria-labelledby="paths-title">
   <div class="wrap">
     <h2 class="band-title" id="paths-title">Choose your path</h2>
     <p class="band-lead">Three ways in, from zero setup to your own design.</p>
@@ -2182,18 +2207,19 @@ def build_landing(site: Site, hero_img: Tuple[str, int, int]) -> str:
   </div>
 </section>
 
-<section class="band band-subtle" id="step-by-step" aria-labelledby="steps-title">
+<section class="band" id="step-by-step" aria-labelledby="steps-title">
   <div class="wrap">
     <h2 class="band-title" id="steps-title">What happens, step by step</h2>
     <p class="band-lead">Every design goes through the same five stages. Each one ends in a check that must pass before the next, slower stage starts.</p>
+    <figure class="flow-figure"><img src="assets/images/flow.svg" width="1100" height="548" loading="lazy" alt="The five stages: simulate, harden blocks, assemble, route, sign off, with approval gates G1 to G5 between them. When a run fails, the agent reads the log, matches one of 13 hard rules, applies the written fix and re-runs as parallel trials."></figure>
     <ol class="steps">{steps_html}</ol>
     <p class="band-more"><a href="manual/02-flow.html">Read the full flow in 02 &middot; The five-stage flow &rarr;</a></p>
   </div>
 </section>
 
-<section class="band" id="proof" aria-labelledby="proof-title">
+<section class="band band-subtle" id="proof" aria-labelledby="proof-title">
   <div class="wrap">
-    <h2 class="band-title" id="proof-title">Proof: replicating MIT Eyeriss</h2>
+    <h2 class="band-title" id="proof-title">Case study: MIT Eyeriss (JSSC 2017)</h2>
     <p class="band-lead">A clean-room implementation of MIT's Eyeriss neural-network accelerator, 168 processing elements and 27 memory banks, taken from Verilog to a routed 45 nm layout with free tools and compared with the published chip.</p>
     <div class="proof-grid">
       <div class="stat"><p class="stat-num">&minus;0.18%<sup><a href="#fn-scale" aria-label="Footnote 1">1</a></sup></p><p class="stat-label">Core area vs. the published chip</p></div>
@@ -2201,6 +2227,10 @@ def build_landing(site: Site, hero_img: Tuple[str, int, int]) -> str:
       <div class="stat"><p class="stat-num">211.62<span class="unit">MHz</span></p><p class="stat-label">Clock reached, against a 200 MHz target</p></div>
       <div class="stat"><p class="stat-num">0</p><p class="stat-label">Router design-rule violations</p></div>
     </div>
+    <figure class="demo-figure">
+      <a href="viewer/index.html?design=eyeriss_168pe"><img src="assets/images/demo_eyeriss_layers.gif" width="800" height="633" loading="lazy" alt="The routed Eyeriss replica drawn one layer at a time, from transistors up to metal 10, ending with the labeled global buffer, on-chip network and processing-element array"></a>
+      <figcaption>The replica drawn one layer at a time from its routed layout. Cells, wiring, clock tree, power grid and block outlines are real geometry; memory-bank interiors, filler tiles and the seal ring are representative textures.</figcaption>
+    </figure>
     <div class="proof-foot">
       <div>
         <p>Same array shape, same 108 KB global buffer, same on-chip network and compression scheme as the paper. Every number comes from the routed layout's own reports and is re-checked by an independent audit script.</p>
@@ -2212,11 +2242,11 @@ def build_landing(site: Site, hero_img: Tuple[str, int, int]) -> str:
   </div>
 </section>
 
-<section class="band band-subtle" id="cite" aria-labelledby="cite-title">
+<section class="band" id="cite" aria-labelledby="cite-title">
   <div class="wrap cite-grid">
     <div>
-      <h2 class="band-title" id="cite-title">Who built this</h2>
-      <p>Auto-EDA was built by Amir Ghazizadeh during his PhD, to get research hardware through physical design without a commercial tool license or a layout team. It is released under an attribution license: use it, adapt it, and credit the author.</p>
+      <h2 class="band-title" id="cite-title">Credit and citation</h2>
+      <p>Auto-EDA is released by Amir Ghazizadeh under an attribution license. You can use and adapt it in research and commercial work. Credit the author, and cite it in papers.</p>
       <div class="link-row">
         <a href="{GITHUB_REPO}" target="_blank" rel="noopener">Source on GitHub</a>
         <a href="{GITHUB_BLOB}/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a>
