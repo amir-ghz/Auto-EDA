@@ -1,0 +1,263 @@
+{
+  "slug": "tiny_systolic_npu",
+  "order": 2,
+  "title": "Tiny Systolic Starter NPU (tiny_systolic_npu)",
+  "subtitle": "FreePDK45 \u00b7 540 \u00d7 720 \u00b5m \u00b7 12 macros \u00b7 928.45 MHz \u00b7 0 DRC",
+  "top_cell": "tiny_systolic_npu",
+  "pdk": "FreePDK45 / NanGate45 (1P10M)",
+  "die_um": [
+    540.0,
+    720.0
+  ],
+  "tex_px": [
+    1200,
+    1600
+  ],
+  "present_layers": [
+    "active",
+    "poly",
+    "m1",
+    "via1",
+    "m2",
+    "m3",
+    "m4",
+    "m5",
+    "m6",
+    "m7",
+    "m8",
+    "m9",
+    "m10"
+  ],
+  "packs": [
+    {
+      "file": "rgb_0.webp",
+      "channels": [
+        "active",
+        "poly",
+        "m1"
+      ]
+    },
+    {
+      "file": "rgb_1.webp",
+      "channels": [
+        "via1",
+        "m2",
+        "m3"
+      ]
+    },
+    {
+      "file": "rgb_2.webp",
+      "channels": [
+        "m4",
+        "m5",
+        "m6"
+      ]
+    },
+    {
+      "file": "rgb_3.webp",
+      "channels": [
+        "m7",
+        "m8",
+        "m9"
+      ]
+    },
+    {
+      "file": "rgb_4.webp",
+      "channels": [
+        "m10",
+        null,
+        null
+      ]
+    }
+  ],
+  "metrics": {
+    "die_area_mm2": 0.3888,
+    "core_area_mm2": 0.3297,
+    "macros": 12,
+    "stdcells": 4200,
+    "utilization": 40.49,
+    "fmax_mhz": 928.45,
+    "setup_wns_ns": 1.4229,
+    "hold_wns_ns": -0.0001,
+    "vdd_drop_mv": 3.42,
+    "drc": 0
+  },
+  "labels": [
+    {
+      "title": "Output Feature SRAM Band (4 KB)",
+      "subtitle": "4 x fakeram45_256x32 \u00b7 anchored flush top",
+      "box_um": [
+        32,
+        616,
+        508,
+        686
+      ],
+      "outline_rgba": [
+        255,
+        220,
+        105,
+        210
+      ]
+    },
+    {
+      "title": "Escape Channel & Dual-Clock Fabric",
+      "subtitle": "Crossbar \u00b7 400 MHz datapath / 100 MHz CSR",
+      "box_um": [
+        32,
+        462,
+        508,
+        608
+      ],
+      "outline_rgba": [
+        130,
+        215,
+        255,
+        195
+      ]
+    },
+    {
+      "title": "2x2 Hardened Systolic PE Array",
+      "subtitle": "4 x pe_tile (16 INT8 MAC/cyc \u00b7 256 B SRAM/tile)",
+      "box_um": [
+        32,
+        124,
+        508,
+        452
+      ],
+      "outline_rgba": [
+        255,
+        200,
+        90,
+        210
+      ]
+    },
+    {
+      "title": "Input Activation SRAM Band (4 KB)",
+      "subtitle": "4 x fakeram45_256x32 \u00b7 anchored bottom",
+      "box_um": [
+        32,
+        32,
+        508,
+        106
+      ],
+      "outline_rgba": [
+        255,
+        220,
+        105,
+        210
+      ]
+    }
+  ],
+  "macros": [
+    {
+      "inst": "ACT_BANK[0].u_sram",
+      "cell": "fakeram45_256x32",
+      "x": 36.0,
+      "y": 36.0,
+      "w": 78.66,
+      "h": 64.4,
+      "orient": "R0"
+    },
+    {
+      "inst": "ACT_BANK[1].u_sram",
+      "cell": "fakeram45_256x32",
+      "x": 152.0,
+      "y": 36.0,
+      "w": 78.66,
+      "h": 64.4,
+      "orient": "R0"
+    },
+    {
+      "inst": "ACT_BANK[2].u_sram",
+      "cell": "fakeram45_256x32",
+      "x": 268.0,
+      "y": 36.0,
+      "w": 78.66,
+      "h": 64.4,
+      "orient": "R0"
+    },
+    {
+      "inst": "ACT_BANK[3].u_sram",
+      "cell": "fakeram45_256x32",
+      "x": 384.0,
+      "y": 36.0,
+      "w": 78.66,
+      "h": 64.4,
+      "orient": "R0"
+    },
+    {
+      "inst": "ROW[0].COL[0].u_tile",
+      "cell": "pe_tile",
+      "x": 36.0,
+      "y": 128.4,
+      "w": 150.0,
+      "h": 150.0,
+      "orient": "R0"
+    },
+    {
+      "inst": "ROW[0].COL[1].u_tile",
+      "cell": "pe_tile",
+      "x": 354.0,
+      "y": 128.4,
+      "w": 150.0,
+      "h": 150.0,
+      "orient": "R0"
+    },
+    {
+      "inst": "ROW[1].COL[0].u_tile",
+      "cell": "pe_tile",
+      "x": 36.0,
+      "y": 303.4,
+      "w": 150.0,
+      "h": 150.0,
+      "orient": "R0"
+    },
+    {
+      "inst": "ROW[1].COL[1].u_tile",
+      "cell": "pe_tile",
+      "x": 354.0,
+      "y": 303.4,
+      "w": 150.0,
+      "h": 150.0,
+      "orient": "R0"
+    },
+    {
+      "inst": "OUT_BANK[0].u_sram",
+      "cell": "fakeram45_256x32",
+      "x": 36.0,
+      "y": 619.6,
+      "w": 78.66,
+      "h": 64.4,
+      "orient": "R0"
+    },
+    {
+      "inst": "OUT_BANK[1].u_sram",
+      "cell": "fakeram45_256x32",
+      "x": 152.0,
+      "y": 619.6,
+      "w": 78.66,
+      "h": 64.4,
+      "orient": "R0"
+    },
+    {
+      "inst": "OUT_BANK[2].u_sram",
+      "cell": "fakeram45_256x32",
+      "x": 268.0,
+      "y": 619.6,
+      "w": 78.66,
+      "h": 64.4,
+      "orient": "R0"
+    },
+    {
+      "inst": "OUT_BANK[3].u_sram",
+      "cell": "fakeram45_256x32",
+      "x": 384.0,
+      "y": 619.6,
+      "w": 78.66,
+      "h": 64.4,
+      "orient": "R0"
+    }
+  ],
+  "disclosure": "Composited live in-browser from the routed `tiny_systolic_npu` `6_final.gds` KLayout layer masks (540 \u00d7 720 \u00b5m). Standard-cell placement, hardened block internals, signal routing, clock tree, PDN, and macro outlines are real routed geometry; black-box fakeram45 SRAM interiors, channel density-fill tiles, and perimeter seal ring are representative.",
+  "certificate_md": "# Auto-EDA Signoff Audit Certificate \u2014 `tiny_systolic_npu` (PASS)\n\n- **Timestamp (UTC):** `2026-12-05T15:47:09Z`\n- **Platform / Variant:** `nangate45` / `base` (measured at `nangate45`, never scaled)\n- **Overall Verdict:** **PASS**\n\n## Gate Checks\n\n| Check | Status | Detail |\n|---|---|---|\n| `timestamp_chain` | **PASS** | 1_2_yosys.v <= 6_final.odb (2 RTL files checked) |\n| `drc_report_freshness` | **PASS** | 5_route_drc.rpt matches 5_2_route.odb window (True) |\n| `clock_constraint` | **PASS** | Observed clk=2.5 ns vs limit 2.5 ns |\n| `netlist_preservation` | **PASS** | synth_macros=12, final_macros=12 (expected=12), stdcells=4200 |\n| `obs_treaty:pe_tile` | **PASS** | pe_tile OBS metal layers: [1, 2, 3, 4, 5, 6, 7] (max allowed metal7) -> CLEAN |\n| `zero_routing_drc` | **PASS** | DRC violations = 0 (CONVERGED_0_DRC) |\n| `flow_error_log` | **PASS** | 0 [ERROR] lines across stage logs |\n\n## Measured Signoff Summary (Unscaled)\n\n- **Die Area:** `0.3888 mm^2` (`nangate45`) \u2014 Instance: `0.1335 mm^2` (Macros: `0.1305 mm^2` [97.8%], StdCell: `0.003 mm^2`)\n- **Counts:** `12` macros, `4200` standard cells, utilization `0.4049`\n- **Timing (`finish`):** Setup WNS `1.4229 ns`, TNS `0.0 ns`, `fmax = 928.45 MHz`\n- **Power (`finish`):** `0.01618 W` (label switching-activity source in paper text)\n- **Routing DRC:** `0` violations (`CONVERGED_0_DRC`)\n\n## Artifact Fingerprints (SHA-256)\n\n- `config.mk`: `f9edad5004e1c13a53ba818fb085856b1dc6fa8e8bc8aaa0eefd2ca418fd94ff`\n- `constraint.sdc`: `5553762552495fe40b9732d514a7e99da119806268964283ca9f21a46e4b7acb`\n- `1_2_yosys.v`: `d446d0654eb7df80579d50e5f58b9be036b50c0880fdf5acf363d49411cd83e4`\n- `6_final.odb`: `5b8c14f75f43084520007083f6f527a9a088009bbf18a15f3dfa884af2b8421f`\n- `6_final.gds`: `6e2c1fa2f311eb46a9beabc83e51b2503d08d08cfde1b812647eeab346530418`"
+}
