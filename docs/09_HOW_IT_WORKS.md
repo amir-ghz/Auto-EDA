@@ -375,7 +375,7 @@ does not rediscover it.
   bit-exact testbenches, hierarchical hardening, one-command build to 0 violations).
 - [x] Literature-scale replication: [eyeriss_168pe](../examples/eyeriss_168pe/) (MIT Eyeriss,
   12 × 14 = 168 PEs, 108 KB global buffer, 0 violations, −0.18 % of published 65 nm-equivalent
-  core area, +1.51 % of published logic gate count; produced hard rules 11–13).
+  core area, logic about 1.5× the published gate count; produced hard rules 11–13).
 - [x] SRAM banking and consolidation planner ([plan_srams.py](../scripts/plan_srams.py)).
 - [x] Two-rung ASHA bracket orchestrator + `.odb` branching
   ([bracket_runner.py](../scripts/bracket_runner.py), [branch_from_odb.py](../scripts/branch_from_odb.py)).

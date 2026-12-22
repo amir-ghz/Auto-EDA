@@ -43,10 +43,11 @@ $(65/45)^2 = 2.0864\times$ node normalization.
 | **NoC & Sparsity HW** | Hierarchical `GIN`/`GON` + `64b` RLC + zero-gating | **Hierarchical `GIN`/`GON` + `64b` RLC + zero-skipping** | `55.95%` MACs gated, `2.09×` ReLU RLC ratio | **Exact** |
 | **Core Area** | **`12.25 mm²`** (`3.50 × 3.50 mm` `@ 65 nm`) | **`5.861 mm²`** (`2.907 × 2.016 mm` `@ 45 nm`) | **`12.23 mm²` (`@ 65 nm`-eq)** | **`-0.18%`** (smallest clean die in a sweep around the published size) |
 | **Die Area** | `16.00 mm²` (`4.00 × 4.00 mm`, with I/O pads) | **`6.102 mm²`** (`2.945 × 2.072 mm`, padless block) | `12.73 mm²` (`@ 65 nm`-eq, no pad ring) | Padless core block |
-| **Logic Gate Count (NAND2-eq)** | **`1,852k` gates** (excl. SRAM & custom RFs) | **`1,880k` pure-logic gates** (`@ 45 nm`) | `2,724k` total stdcells incl. synthesized flop-RFs | **`+1.51%`** |
+| **Logic Gate Count (NAND2-eq)** | **`1,852k`** all std cells incl. register spads (ISSCC 2016 chip spec); **`1,176k`** logic only (JSSC 2017 Table IV) | **`2,724k`** total std cells (`@ 45 nm`) | `1,880k` with an estimated flop-RF area subtracted | **`+47%`** all cells; **`+60%`** logic only |
 | **Core Clock ($f_{\max}$)** | **`200 MHz` nominal** (`100–250 MHz` range) | **`211.62 MHz`** (`WNS = +0.275 ns` @ `200 MHz`) | **`280.0 MHz`** (`+6.7%` area point, `0` DRC) | **`+5.8%` vs. `200 MHz`** (280 MHz point: `+12.0%` vs. `250 MHz` max) |
 | **Peak Throughput** | `33.6 GMAC/s` (`67.2 GOPS` @ `200 MHz`) | **`33.6 GMAC/s` @ `200 MHz`** (`35.6 GMAC/s` @ `211.6 MHz`) | **`47.0 GMAC/s`** (`94.1 GOPS` @ `280.0 MHz`) | **`0.0%` @ `200 MHz`** (`+5.8%` @ $f_{\max}$) |
 | **Routing DRC & Signoff** | Taped-out silicon (`0` DRC) | **`0` DRC violations**, `0` antenna, `1.22 mV` IR drop | Leaf PE $f_{\max} = 515.2\text{ MHz}$, `0` DRC | **Clean in open-tool checks** (router DRC + antenna; no LVS) |
+| **Electrical Rules (DRV)** | Taped-out silicon | **`558`** max-capacitance, **`4`** max-slew violations (`6_report.json`, `finish`) | Not repaired | **Open item**; timing on those nets is extrapolated |
 | **Power (`@ 200 MHz`)** | `278 mW` @ `1.0 V` (`236 mW` @ `0.82 V`, AlexNet silicon) | **`70.4 mW`** top `SPEF` + `.lib` (`1.1 V` VCD) | **`3.80 mW` / active PE** full leaf `SPEF` (`6.4%` MAC) | Not comparable: `45 nm` vs. `65 nm` LP; PEs modeled by `.lib` abstracts, which can under-count PE-internal switching |
 
 Reading the table:
@@ -60,7 +61,10 @@ Reading the table:
 - **GLB** = Global Buffer, the shared on-chip memory; **Spad** = scratchpad; **RF** = register
   file (small flip-flop memory); **NoC** = network-on-chip; **GIN/GON** = global input / output
   network; **RLC** = run-length compression; **MAC** = multiply-accumulate.
-- **NAND2-eq:** logic size counted in 2-input NAND gates, a process-independent measure.
+- **NAND2-eq:** logic size counted in 2-input NAND gates, a process-independent measure. The
+  ISSCC 2016 figure (`1,852k`) includes the register scratchpads; the JSSC 2017 figure (`1,176k`)
+  is logic only. An earlier version of this table compared `1,880k` (logic only) with `1,852k`
+  (all cells) and reported `+1.51%`.
 - **$f_{\max}$ / WNS:** maximum clock frequency, and worst negative slack (how much time the
   slowest path has to spare at the target clock; positive means timing is met). $f_{\max}$ is
   derived from slack at the `5.0 ns` target clock, as 1 / (period − WNS).

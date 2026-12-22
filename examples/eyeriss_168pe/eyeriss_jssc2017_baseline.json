@@ -26,6 +26,9 @@
   "geom_scaled_core_area_mm2_45nm": 5.8713,
   "geom_scale_factor_65_to_45": 2.08642,
   "logic_nand2_gates_k": 1852.0,
+  "logic_nand2_gates_k_source": "ISSCC 2016 chip spec slide; all std cells incl. register scratchpads",
+  "logic_only_nand2_gates_k": 1176.0,
+  "logic_only_nand2_gates_k_source": "JSSC 2017 Table IV, Gate Count (logic only)",
   "offchip_compression": "64-bit Run-Length Compression (RLC)",
   "measured_alexnet_power_mw_1p0v": 278.0,
   "measured_alexnet_power_mw_0p82v": 236.0

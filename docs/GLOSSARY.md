@@ -49,7 +49,7 @@ The step that translates RTL into a netlist of standard cells from the PDK, roug
 The output of synthesis: a list of standard-cell instances and the named wires (nets) connecting their pins. It says what is connected to what, not where anything sits on the chip.
 
 ### NAND2-eq — NAND2-equivalent gate count
-A node-independent measure of logic size: total logic area divided by the area of one 2-input NAND gate. It lets designs built in different processes be compared. In Auto-EDA: the Eyeriss replication reports 1,880k NAND2-eq against the published 1,852k.
+A node-independent measure of logic size: total logic area divided by the area of one 2-input NAND gate. It lets designs built in different processes be compared. In Auto-EDA: the Eyeriss replication measures 2,724k NAND2-eq in all standard cells, against 1,852k published for the same scope (ISSCC 2016); the JSSC 2017 logic-only figure is 1,176k.
 
 ### VCD — Value Change Dump
 A file written by a simulator that records every change of every signal over time. Power tools read it to learn how often each wire actually switches under a real workload. In Auto-EDA: `vcd_power.py` combines a VCD with SPEF for post-route power.

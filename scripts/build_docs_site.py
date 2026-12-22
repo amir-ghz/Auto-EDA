@@ -2223,7 +2223,7 @@ def build_landing(site: Site, hero_img: Tuple[str, int, int]) -> str:
     <p class="band-lead">A clean-room implementation of MIT's Eyeriss neural-network accelerator, 168 processing elements and 27 memory banks, taken from Verilog to a routed 45 nm layout with free tools and compared with the published chip.</p>
     <div class="proof-grid">
       <div class="stat"><p class="stat-num">&minus;0.18%<sup><a href="#fn-scale" aria-label="Footnote 1">1</a></sup></p><p class="stat-label">Core area vs. the published chip</p></div>
-      <div class="stat"><p class="stat-num">+1.51%</p><p class="stat-label">Logic gates (NAND2-equivalent) vs. published</p></div>
+      <div class="stat"><p class="stat-num">896/896</p><p class="stat-label">Convolution outputs bit-exact against the reference model</p></div>
       <div class="stat"><p class="stat-num">211.62<span class="unit">MHz</span></p><p class="stat-label">Clock reached, against a 200 MHz target</p></div>
       <div class="stat"><p class="stat-num">0</p><p class="stat-label">Router design-rule violations</p></div>
     </div>

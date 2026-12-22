@@ -137,9 +137,10 @@ and the scaled value is labeled as such ([method](docs/05_AREA_METHODOLOGY.md)).
 | Processing-element array | 12 × 14 = 168 | 12 × 14 = 168 | exact |
 | On-chip global buffer (SRAM) | 108 KB in 27 banks | 108 KB in 27 banks | exact |
 | Core area | 12.25 mm² | 5.861 mm² (2.907 × 2.016 mm) | 12.23 mm² 65 nm-equivalent: **−0.18 %**³ |
-| Logic size (NAND2-equivalent gates¹) | 1,852k | 1,880k (2,724k incl. flip-flop register files) | **+1.51 %** |
+| Logic size (NAND2-equivalent gates¹) | 1,852k all standard cells (ISSCC 2016); 1,176k logic only (JSSC 2017) | 2,724k all standard cells; 1,880k with the register-file area (an estimate) subtracted | **+47 %** all cells, **+60 %** logic only⁵ |
 | Clock frequency after routing | 200 MHz | 211.62 MHz (200 MHz target, +0.275 ns slack) | a separate, 6.7 % larger build reaches 280.0 MHz, also 0 violations |
 | Design-rule violations² | taped-out silicon | **0**, plus 0 antenna violations; 1.22 mV worst supply-voltage drop | clean in the open-tool checks |
+| Electrical-rule violations (max capacitance / max slew) | taped-out silicon | **558 / 4** after routing | open: not repaired; timing on those nets is extrapolated |
 | Power | 278 mW at 1.0 V (measured silicon) | 70.4 mW at 1.1 V (post-route estimate from simulation activity) | **not comparable**: different node, voltage and method; indicative only⁴ |
 
 ¹ Logic size expressed as the number of 2-input NAND gates of the same total area, a
@@ -152,7 +153,10 @@ published area, and 12.23 mm² is the smallest trial that routed cleanly (the ne
 published size. ⁴ The 168 processing elements enter the chip-level power run through their compact
 block models, which can under-count switching inside each element. Local storage per processing
 element is 584 B physical (520 B active) because the nearest available SRAM size is 256 × 16. Die
-area is 6.102 mm². The full 14-row comparison, signoff certificate and iteration log are in
+area is 6.102 mm². ⁵ The two published gate counts use different definitions: the ISSCC 2016 chip
+specification counts all standard cells, including the register scratchpads; Table IV of the JSSC 2017
+paper counts logic only. An earlier version of this table compared the logic-only build count with
+the all-cells published count and reported +1.51 %. The full 15-row comparison, signoff certificate and iteration log are in
 [examples/eyeriss_168pe/README.md](examples/eyeriss_168pe/README.md).
 
 > Y.-H. Chen, T. Krishna, J. S. Emer, V. Sze, "Eyeriss: An Energy-Efficient Reconfigurable
@@ -249,10 +253,11 @@ Read this before citing anything Auto-EDA produces.
   OpenRAM memory density is conservative compared with a foundry memory compiler.
 - **What "0 DRC" covers.** The count is OpenROAD's detailed-router design-rule check plus its
   antenna check. The flow does not yet run a full KLayout DRC deck on the merged layout or a
-  layout-versus-schematic (LVS) check, and timing is analyzed at one typical corner. fmax figures
+  layout-versus-schematic (LVS) check, and timing is analyzed at one typical corner. The Eyeriss
+  chip still has 558 max-capacitance and 4 max-slew violations after routing. fmax figures
   are derived from slack at the target clock (1 / (period − slack)).
 - **Area matches are in-family, not predictions.** The Eyeriss die was sized by sweeping around
-  the published area. The comparison also relies on placeholder memory sizes (fakeram45) and
+  the published area. Its logic is about 1.5× the published gate count. The comparison also relies on placeholder memory sizes (fakeram45) and
   ideal (65/45)² scaling, which is optimistic for SRAM.
 - **Measured and scaled numbers are never mixed.** 45 nm results are reported at 45 nm, and any
   65 nm or finer-node figure is labeled as analytic scaling. `verify_signoff.py` enforces this.

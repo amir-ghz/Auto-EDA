@@ -13,7 +13,7 @@ verifying every artifact locally before advancing.
 
 Completed under [`examples/eyeriss_168pe/`](examples/eyeriss_168pe/) (`ITERATION_LOG.md`, `SIGNOFF_CERTIFICATE.md: PASS`):
 - **Bit-exact RTL (`iverilog -Wall`):** `896/896` Conv2D+ReLU+RLC outputs matched across all `168` PEs (`55.95%` hardware zero-skipping, `2.09×` output RLC compression).
-- **Converged Signoff:** **`0` DRC**, **`211.62 MHz`** (`WNS = +0.275 ns` at `5.0 ns`; **`280.0 MHz`** on `+6.7%` area Pareto point), **`5.861 mm²` `@ 45 nm` / `12.23 mm²` `@ 65 nm`-eq core area** (`-0.18%` vs. `12.25 mm²` published), **`1,880k` pure-logic NAND2 gates** (`+1.51%` vs. `1,852k` published), `1.22 mV` VDD IR drop.
+- **Converged Signoff:** **`0` DRC**, **`211.62 MHz`** (`WNS = +0.275 ns` at `5.0 ns`; **`280.0 MHz`** on `+6.7%` area Pareto point), **`5.861 mm²` `@ 45 nm` / `12.23 mm²` `@ 65 nm`-eq core area** (`-0.18%` vs. `12.25 mm²` published), **`1,880k` pure-logic NAND2 gates** (`+60%` vs. JSSC logic-only `1,176k`; total `2,724k` = `+47%` vs. ISSCC `1,852k`); `558` max-cap / `4` max-slew DRVs open, `1.22 mV` VDD IR drop.
 - **Distilled Rules:** Added Hard Rules 11–13 to [`docs/03_HARD_RULES.md`](docs/03_HARD_RULES.md). Ready to proceed sequentially through Milestones 1–5 below.
 
 - **Target published specification (TSMC 65 nm LP, 1P9M):**
@@ -22,7 +22,7 @@ Completed under [`examples/eyeriss_168pe/`](examples/eyeriss_168pe/) (`ITERATION
     weight SRAM (`448 B`), `24 × 16b` psum RF (`48 B`), plus zero-skipping MAC data gating and I/O FIFOs
   - `108 KB` Global Buffer (`27 × 4 KB` banks: `25` ifmap/psum + `2` weight) + `64-bit` Run-Length
     Compression (RLC) codec + hierarchical `(row_tag, col_tag)` multicast GIN/GON NoC
-  - Published silicon metrics: `1,852k` NAND2-equivalent gates, `3.5 × 3.5 mm` (`12.25 mm²`) core
+  - Published silicon metrics: `1,852k` NAND2-equivalent gates (ISSCC 2016, all cells; JSSC 2017 Table IV: `1,176k` logic only), `3.5 × 3.5 mm` (`12.25 mm²`) core
     area (`4.0 × 4.0 mm` die with pads), `278 mW` @ `1.0 V, 200 MHz` (`236 mW` @ `0.82 V`)
 - **Acceptance bar on FreePDK45/NanGate45 (`0.798 µm²` per `NAND2_X1`):**
   1. Bit-exact `iverilog` verification on multi-channel 2D convolution (`Conv2D`) exercising RLC
@@ -31,7 +31,7 @@ Completed under [`examples/eyeriss_168pe/`](examples/eyeriss_168pe/) (`ITERATION
   2. Iterative hierarchical closure (`eyeriss_pe` hardened abstract + `195`-macro top-level chip)
      reaching **0 DRC** and **`≥ 200 MHz` (`WNS ≥ 0` at `5.0 ns`)**.
   3. Total hierarchical NAND2-equivalent gate count (`168 × PE stdcells + top stdcells`) and
-     $(65/45)^2$-scaled core area reconciled honestly against JSSC 2017 (`1,852k` gates, `12.25 mm²`
+     $(65/45)^2$-scaled core area reconciled honestly against JSSC 2017 (`1,176k` logic-only gates, `12.25 mm²`
      @ 65 nm), with `SIGNOFF_CERTIFICATE.md` (`PASS`), `VCD+SPEF` Conv2D power, `table_eyeriss.tex`,
      and `fig_eyeriss_die_labeled.png`.
   4. Every new physical/tool failure discovered during the convergence loop distilled into

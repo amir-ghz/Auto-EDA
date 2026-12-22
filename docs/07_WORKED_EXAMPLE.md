@@ -17,8 +17,9 @@ elements (PEs) and a 108 KB global buffer, 195 macros in total, written from scr
 and taken to a fully routed 45 nm layout with 0 design-rule violations.
 
 The result lands within **−0.18 %** of the published core area (12.23 mm² 65 nm-equivalent vs
-12.25 mm²) and **+1.51 %** of the published logic gate count (1,880k vs 1,852k NAND2-equivalent
-gates). The area figure is the smallest die in a sweep centered on the published size, so read
+12.25 mm²). Its logic is larger than the published chip: 2,724k NAND2-equivalent gates in all
+standard cells against 1,852k (ISSCC 2016, +47 %), or 1,880k logic only against 1,176k (JSSC 2017
+Table IV, +60 %). The routed chip still has 558 max-capacitance and 4 max-slew violations. The area figure is the smallest die in a sweep centered on the published size, so read
 it as "fits at the published size", not as an independent prediction (Step 4 below).
 
 ---
@@ -80,9 +81,9 @@ every downstream audit compares against verbatim numbers rather than memory:
   network) NoC (network-on-chip), vertical `LN` (local network) psum
   chain, `64-bit` Run-Length Compression (RLC) codec, zero-ifmap MAC (multiply-accumulate)
   operand gating
-- **Published 65 nm silicon (Table II):** `3.5 × 3.5 mm = 12.25 mm²` core (`16.0 mm²` die with
-  pads), `1,852k` NAND2-eq logic gates (NAND2-equivalent: logic area counted in 2-input NAND gates;
-  excluding SRAM and custom RFs), `278 mW` @ `1.0 V`
+- **Published 65 nm silicon (JSSC Table IV):** `3.5 × 3.5 mm = 12.25 mm²` core (`16.0 mm²` die with
+  pads), `1,176k` NAND2-eq logic-only gates (NAND2-equivalent: logic area counted in 2-input NAND gates;
+  JSSC 2017 Table IV; the ISSCC 2016 chip spec gives `1,852k` including the register scratchpads), `278 mW` @ `1.0 V`
 
 ### Step 1 — Memory mapping & bit-exact RTL (`sram-planner` + `rtl-verify`)
 

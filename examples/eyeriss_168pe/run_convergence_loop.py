@@ -8,7 +8,7 @@ spatial DNN accelerator toward published silicon metrics from Chen et al., IEEE 
   - 200 MHz core clock (5.0 ns period, WNS >= 0.0 ns)
   - 0 DRC violations (signoff-clean merged GDSII, M6-capped leaf OBS treaty freeing M7..M10)
   - Core area convergence toward 12.25 mm^2 @ 65 nm (~5.871 mm^2 @ 45 nm geometric eq.)
-  - Logic gate count match (~1,860k-1,930k pure-logic NAND2 gates vs 1,852k in JSSC 2017)
+  - Logic gate count (total vs 1,852k ISSCC 2016; logic only vs 1,176k JSSC 2017 Table IV)
 
 Saturates multi-core servers via parallel leaf-PE hardening + parallel 6-arm full-chip waves,
 followed by automatic bracket bisection / channel relaxation until |Delta_Area| is minimized at 0 DRC.
@@ -39,7 +39,8 @@ NAND2_AREA_UM2 = 0.798  # NangateOpenCellLibrary_typical.lib NAND2_X1 area
 GEOM_SCALE_65_TO_45 = (65.0 / 45.0) ** 2  # 2.08641975
 
 # Per-PE synthesized 72 B RF overhead (12x16b ifmap RF + 24x16b psum RF = 576 DFF_X1 + write/read muxes).
-# JSSC 2017 Table I counts PE local scratchpads as Memory (custom RF/SRAM) rather than Logic Gates;
+# Published gate counts: ISSCC 2016 1,852k counts all std cells incl. register scratchpads; JSSC 2017
+# Table IV 1,176k is logic only. Compare total with 1,852k and logic-only with 1,176k;
 # we report BOTH pure-logic NAND2 gates and total synthesized stdcell NAND2 gates.
 PE_SYNTH_RF_AREA_UM2 = 576 * 4.522 + 576 * 1.862 + 332.0  # 4009.18 um^2 (~5,024 NAND2 eq/PE)
 
@@ -552,7 +553,7 @@ def init_iteration_log(baseline: dict) -> None:
         f"""# Autonomous Eyeriss (168-PE) Physical-Design Convergence Log
 
 Target Paper: **{baseline['paper']}**
-- **Reference Silicon (`65 nm` TSMC LP):** `12 × 14 = 168` PEs, `108 KB` GLB (`27 × 4 KB`), `520 B`/PE Spad, `200 MHz` (`5.0 ns`), **`12.25 mm²` core area** (`5.871 mm²` geometric `45 nm` eq.), **`1,852k` logic NAND2 gates**.
+- **Reference Silicon (`65 nm` TSMC LP):** `12 × 14 = 168` PEs, `108 KB` GLB (`27 × 4 KB`), `520 B`/PE Spad, `200 MHz` (`5.0 ns`), **`12.25 mm²` core area** (`5.871 mm²` geometric `45 nm` eq.), **`1,852k` NAND2 gates** (ISSCC 2016, all std cells incl. register scratchpads; JSSC 2017 Table IV gives `1,176k` logic only).
 - **Implementation Node:** FreePDK45 / NanGate45 (`45 nm` open PDK), `fakeram45_256x16` (`168` PE filter SRAMs) + `fakeram45_1024x32` (`27` GLB banks = `195` total macros).
 
 | Iter | Tag | PE Block (µm) | Die (µm) | Core `@45nm` (mm²) | Scaled `@65nm-eq` (mm²) | Δ vs JSSC `12.25 mm²` | Logic / Total NAND2 (k) | WNS `@200MHz` (ns) | Fmax (MHz) | DRC | Wall (s) | Verdict & Autonomous Action |
